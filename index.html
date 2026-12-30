@@ -1,0 +1,1889 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EEE9E3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#22201F" media="(prefers-color-scheme: dark)">
+<meta name="description" content="菜狗默契：异地情侣一起玩的小游戏，你画我猜、心电感应、默契问答。">
+<title>菜狗默契</title>
+<style>
+:root{
+  --bg:#EEE9E3; --card:#FAF7F3; --ink:#3E3936; --muted:#6E6661; --line:#DDD5CD;
+  --sage:#5F7468; --sage-soft:#DCE5DE;
+  --rose:#9C5F5B; --rose-soft:#F1DFDC;
+  --blue:#4F6B82; --blue-soft:#DCE5EC;
+  --on:#FFFFFF;
+  --shadow:0 1px 2px rgba(62,57,54,.06), 0 6px 20px rgba(62,57,54,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#22201F; --card:#2D2A28; --ink:#EDE7E1; --muted:#A99F98; --line:#454039;
+    --sage:#A3BBAC; --sage-soft:#34403A;
+    --rose:#DDABA6; --rose-soft:#4A3634;
+    --blue:#A3BBCF; --blue-soft:#303D48;
+    --on:#1F1D1C;
+    --shadow:0 1px 2px rgba(0,0,0,.3);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  -webkit-font-smoothing:antialiased; min-height:100vh; min-height:100dvh;
+}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}
+[hidden]{display:none!important}
+.wrap{max-width:460px;margin:0 auto;padding:22px 18px calc(36px + env(safe-area-inset-bottom))}
+.stack>*+*{margin-top:14px}
+.card{background:var(--card);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.center{text-align:center}
+
+/* 品牌 */
+.brand{display:flex;align-items:center;gap:12px;padding:6px 2px 4px}
+.mark{position:relative;width:44px;height:30px;flex:none}
+.mark i{position:absolute;top:0;width:30px;height:30px;border-radius:50%;opacity:.88}
+.mark i:first-child{left:0;background:var(--rose)}
+.mark i:last-child{right:0;background:var(--blue);mix-blend-mode:multiply}
+@media (prefers-color-scheme: dark){.mark i:last-child{mix-blend-mode:screen}}
+.brand h1{font-size:26px;line-height:1.2;letter-spacing:.02em}
+.brand p{font-size:14px;color:var(--muted)}
+
+/* 按钮 */
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;
+  padding:12px 18px;border-radius:16px;border:1.5px solid transparent;
+  font-weight:600;font-size:17px;background:var(--card);transition:transform .08s ease
+}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--sage);color:var(--on)}
+.btn.ghost{background:transparent;border-color:var(--line)}
+.btn.mini{width:auto;min-height:40px;font-size:15px;padding:6px 14px;border-radius:12px;font-weight:500}
+.btn[disabled]{opacity:.45;cursor:default}
+.link{background:none;border:0;padding:8px 4px;color:var(--muted);font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.row{display:flex;gap:10px}
+.row>.btn{flex:1}
+.row>.btn.ghost{flex:0 0 auto;width:auto;padding-left:22px;padding-right:22px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* 时钟 */
+.clocks{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;padding:16px 14px}
+.clock{text-align:center}
+.clock .place{font-size:14px;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px}
+.clock .place svg{width:16px;height:16px;fill:currentColor}
+.clock .time{font-size:34px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.clock .part{font-size:13px;color:var(--muted)}
+.gap{font-size:12px;color:var(--muted);text-align:center;line-height:1.4;padding:0 2px}
+.gap b{display:block;font-size:15px;color:var(--ink)}
+
+/* 表单 */
+.field{width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:13px 14px;font-size:17px}
+textarea.field{resize:vertical;min-height:92px;line-height:1.5}
+.sharetext{width:100%;border:1.5px dashed var(--line);background:transparent;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5;color:var(--muted);resize:none;word-break:break-all}
+.sharebox>*+*{margin-top:10px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--line);padding:4px;border-radius:14px}
+.seg button{border:0;background:transparent;padding:8px 4px;border-radius:10px;font-size:15px;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--ink);font-weight:700}
+
+/* 首页与房间 */
+.sec-title{font-size:15px;font-weight:600;color:var(--muted);padding:6px 4px 0}
+.block h3{font-size:18px}
+.block p{font-size:14px;color:var(--muted);margin:2px 0 12px}
+.block>*+.btn,.block>.seg+.btn{margin-top:10px}
+.item{display:flex;align-items:center;gap:10px;padding:12px 0}
+.item+.item{border-top:1px solid var(--line)}
+.item .grow{flex:1;min-width:0}
+.item .t1{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .t2{font-size:13px;color:var(--muted)}
+button.item{width:100%;background:none;border:0;border-radius:0;text-align:left}
+button.item+button.item{border-top:1px solid var(--line)}
+.pct{font-size:20px;font-weight:700;color:var(--sage);font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.stats b{display:block;font-size:24px;line-height:1.3;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--muted)}
+details.card summary{font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::after{content:"+";font-size:20px;color:var(--muted);font-weight:400}
+details.card[open] summary::after{content:"–"}
+ul.how{margin:12px 0 0;padding-left:20px}
+ul.how li+li{margin-top:6px}
+.foot{font-size:12px;color:var(--muted);text-align:center;padding-top:8px;line-height:1.7}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:4px 10px;border-radius:999px;background:var(--line);color:var(--muted);white-space:nowrap}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.pill.ok{background:var(--sage-soft);color:var(--sage)}
+.pill.wait{background:var(--rose-soft);color:var(--rose)}
+.warn{background:var(--rose-soft);color:var(--rose);border-radius:12px;padding:8px 12px;font-size:14px;font-weight:600}
+
+/* 答题 */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.topbar .count{font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:3px;transition:width .25s ease}
+.play{--acc:var(--sage);--acc-soft:var(--sage-soft)}
+.play.guess{--acc:var(--rose);--acc-soft:var(--rose-soft)}
+.phase{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--line);padding:4px;border-radius:14px}
+.phase span{text-align:center;padding:7px 4px;border-radius:10px;font-size:15px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phase span.on{background:var(--card);color:var(--acc);font-weight:700}
+.cat{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;background:var(--line);color:var(--muted)}
+.question{font-size:23px;font-weight:700;line-height:1.4;margin-top:8px}
+.mine{font-size:15px;font-weight:600;color:var(--acc);margin-top:6px}
+.opts{display:grid;gap:10px;--acc:var(--sage);--acc-soft:var(--sage-soft)}
+.play .opts{--acc:inherit;--acc-soft:inherit}
+.opt{
+  display:flex;align-items:center;gap:12px;width:100%;min-height:58px;text-align:left;
+  padding:12px 14px;border-radius:16px;border:2px solid transparent;background:var(--card);
+  box-shadow:var(--shadow);font-size:17px;transition:transform .08s ease
+}
+.opt:active{transform:scale(.985)}
+.opt .k{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;background:var(--acc-soft);color:var(--acc)}
+.opt .k.lv{width:auto;padding:0 10px;border-radius:999px;font-size:13px}
+.opt .sub{margin-left:auto;font-size:13px;color:var(--muted)}
+.opt.on{border-color:var(--acc);background:var(--acc-soft)}
+.opt.on .k{background:var(--acc);color:var(--on)}
+
+/* 揭晓 */
+.ring{--p:0;width:176px;height:176px;border-radius:50%;margin:6px auto 0;display:grid;place-items:center;
+  background:conic-gradient(var(--sage) calc(var(--p)*1%), var(--line) 0)}
+.ring-in{width:148px;height:148px;border-radius:50%;background:var(--card);display:grid;place-content:center;text-align:center}
+.ring-num{font-size:50px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.ring-num small{font-size:22px;font-weight:700}
+.ring-cap{font-size:14px;color:var(--muted)}
+.verdict{font-size:22px;font-weight:700;text-align:center;margin-top:14px}
+.tally{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.tally div{border-radius:14px;padding:10px 8px;text-align:center;font-size:14px}
+.tally .a{background:var(--rose-soft);color:var(--rose)}
+.tally .b{background:var(--blue-soft);color:var(--blue)}
+.tally b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.tally .nm{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qa-top{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.same{margin-left:auto;font-size:12px;padding:2px 9px;border-radius:999px;background:var(--sage-soft);color:var(--sage);font-weight:600}
+.qa-q{font-size:17px;font-weight:700;margin:6px 0 10px}
+.who{padding:10px 12px;border-radius:14px}
+.who+.who{margin-top:8px}
+.who.a{background:var(--rose-soft)} .who.b{background:var(--blue-soft)}
+.who-main{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.who.a .nm{color:var(--rose)} .who.b .nm{color:var(--blue)}
+.who .nm{font-weight:700;font-size:14px}
+.who .pick{font-weight:600}
+.who-sub{font-size:13px;color:var(--muted);margin-top:2px}
+.who-sub::before{content:"✗ ";font-weight:700}
+.who-sub.hit{color:var(--sage);font-weight:600}
+.who-sub.hit::before{content:"✓ "}
+.note{background:var(--sage-soft);border-radius:20px;padding:16px 18px}
+.note h3{font-size:17px}
+.note p{font-size:14px;color:var(--muted);margin:2px 0 12px}
+.bigcheck{width:64px;height:64px;border-radius:50%;background:var(--sage-soft);color:var(--sage);display:grid;place-items:center;font-size:32px;font-weight:700;margin:8px auto 0}
+.h2{font-size:24px;font-weight:700;line-height:1.35}
+
+/* 画板 */
+.board{display:block;width:100%;aspect-ratio:1/1;border-radius:18px;background:#FFFDF8;box-shadow:var(--shadow);
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.board.pen{cursor:crosshair}
+.drawhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.theword{font-size:22px;margin-left:8px;letter-spacing:.04em}
+.timer{flex:none;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;padding:2px 10px;border-radius:10px;background:var(--line)}
+.timer.low{background:var(--rose-soft);color:var(--rose)}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tools.colors{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;justify-items:center}
+.sw{width:100%;max-width:36px;aspect-ratio:1/1;border-radius:50%;border:3px solid var(--card);background:var(--c);box-shadow:0 0 0 1.5px var(--line);padding:0;font-size:13px;font-weight:700}
+.sw.on{box-shadow:0 0 0 3px var(--ink)}
+.sw.er{background:#FFFDF8;color:#3E3936}
+.sz{width:38px;height:38px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0}
+.sz i{display:block;border-radius:50%;background:var(--ink)}
+.sz.on{border:2.5px solid var(--ink)}
+.tools .sep{flex:1}
+.feed{display:flex;flex-wrap:wrap;gap:6px;min-height:36px;align-items:center}
+.bubble{font-size:15px;padding:4px 12px;border-radius:999px;background:var(--card);box-shadow:var(--shadow)}
+.bubble.ok{background:var(--sage);color:var(--on);font-weight:700}
+.bubble.near{background:var(--rose-soft);color:var(--rose)}
+.bubble.pend{opacity:.6}
+.inrow{display:flex;gap:8px}
+.inrow .field{flex:1;min-width:0}
+.inrow .btn{width:auto;flex:none;padding-left:20px;padding-right:20px}
+
+/* 心电感应 */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pair div{padding:10px 8px;border-radius:14px;text-align:center;font-weight:600;word-break:break-all}
+.pair .a{background:var(--rose-soft)} .pair .b{background:var(--blue-soft)}
+.pair.head div{background:none;padding:0 8px;font-size:13px;font-weight:600;color:var(--muted)}
+.pair.old div{font-weight:500;font-size:15px;padding:6px 8px;opacity:.8}
+.bigword{font-size:34px;font-weight:800;text-align:center;line-height:1.3;word-break:break-all}
+
+.toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
+  background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;
+  transition:opacity .2s, transform .2s;max-width:86vw;text-align:center;z-index:9}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app" class="wrap"></main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:24px">这个小游戏需要开启 JavaScript 才能玩。</p></noscript>
+
+<script>
+(function () {
+'use strict';
+
+/* ============ 默契问答题库 ============
+   每题：[编号, 分类, 题目, 选项]。
+   编号一旦用过就不要改、不要复用（链接里存的是编号）；加新题请接着往后编号。
+   每题最多 10 个选项；选项不要写成"我/对方"这种因人而异的说法。 */
+const CATS = {
+  d: '日常', f: '吃喝', t: '旅行', l: '恋爱', h: '假如', y: '异地',
+  v: '人生观', m: '金钱观', g: '感情观', j: '家庭观', s: '处世'
+};
+const PACKS = {
+  deep: { label: '三观深聊', cats: 'vmgjs' },
+  light: { label: '轻松日常', cats: 'dftlhy' },
+  mix: { label: '全部混合', cats: 'dftlhyvmgjs' }
+};
+const BANK = [
+  [1, 'd', '周末最理想的状态？', ['宅家躺平', '出门逛逛', '约朋友玩', '睡到自然醒再说']],
+  [2, 'd', '早起还是熬夜？', ['早起鸟', '夜猫子']],
+  [3, 'd', '手机电量低于多少会开始慌？', ['50%', '30%', '10%', '关机了再说']],
+  [4, 'd', '心情不好的时候更想？', ['一个人待着', '找人说说话', '吃顿好的', '睡一觉']],
+  [5, 'd', '洗澡一般在？', ['早上', '晚上', '看心情']],
+  [6, 'd', '闹钟响了之后？', ['立刻起床', '再睡五分钟', '关掉继续睡', '我不用闹钟']],
+  [7, 'd', '回消息的风格？', ['秒回', '看到就回', '想好了再回', '用意念回复']],
+  [8, 'd', '房间通常是什么状态？', ['整整齐齐', '乱中有序', '定期大扫除', '不要问']],
+  [9, 'd', '下雨天更想？', ['窝着看剧', '听着雨睡觉', '照常出门', '出去踩水']],
+  [10, 'd', '最喜欢哪个季节？', ['春天', '夏天', '秋天', '冬天']],
+  [11, 'd', '拍照的时候更常是？', ['给别人拍的那个', '被拍的那个', '自拍', '不爱拍照']],
+  [12, 'd', '买东西的风格？', ['看中就买', '货比三家', '加购物车等降价', '让别人帮我决定']],
+  [13, 'd', '平时听什么歌最多？', ['华语流行', '欧美', '纯音乐', '什么都听']],
+  [14, 'd', '对运动的态度？', ['经常动', '偶尔动', '办了卡没去', '躺着也是运动']],
+  [15, 'd', '看剧看电影更偏爱？', ['喜剧', '悬疑', '爱情', '科幻奇幻']],
+  [16, 'f', '火锅必点的是？', ['毛肚', '肥牛', '虾滑', '各种丸子']],
+  [17, 'f', '奶茶甜度？', ['全糖', '半糖', '三分糖', '无糖']],
+  [18, 'f', '豆花吃甜的还是咸的？', ['甜的', '咸的', '都行', '都不吃']],
+  [19, 'f', '早餐更想吃？', ['包子豆浆', '面包咖啡', '粥和小菜', '不吃早餐']],
+  [20, 'f', '香菜？', ['超爱', '能吃', '挑出来', '绝对不行']],
+  [21, 'f', '吃辣水平？', ['无辣不欢', '微辣就好', '一点都不行']],
+  [22, 'f', '深夜饿了会？', ['点外卖', '自己煮点', '忍着睡觉', '喝水骗自己']],
+  [23, 'f', '日常续命靠？', ['咖啡', '茶', '奶茶', '白开水']],
+  [24, 'f', '一盘菜里最好吃的那一口？', ['先吃掉', '留到最后']],
+  [25, 'f', '最爱哪种主食？', ['米饭', '面条', '饺子', '面包']],
+  [26, 'f', '西瓜怎么吃？', ['用勺子挖', '切成小块', '切片啃', '榨汁喝']],
+  [27, 'f', '最想念哪一类家乡味？', ['一碗粉面', '烧烤小吃', '家常菜', '火锅']],
+  [28, 't', '旅行更想去？', ['海边', '山里', '大城市', '小镇']],
+  [29, 't', '旅行风格？', ['做详细攻略', '有个大概计划', '说走就走']],
+  [30, 't', '旅行住哪儿？', ['舒服的酒店', '有特色的民宿', '能睡就行']],
+  [31, 't', '长途出行更喜欢？', ['飞机', '火车', '自驾']],
+  [32, 't', '旅行最重要的是？', ['吃', '拍照', '逛景点', '躺着放松']],
+  [33, 't', '这辈子最想亲眼看一次？', ['极光', '海岛日落', '沙漠星空', '雪山']],
+  [34, 't', '长途飞机上一般？', ['睡觉', '看电影', '发呆', '睡不着很痛苦']],
+  [35, 't', '坐车选座位？', ['靠窗', '靠过道', '无所谓']],
+  [36, 'l', '表达喜欢更习惯？', ['直接说出来', '用行动', '送礼物', '黏着对方']],
+  [37, 'l', '吵架之后？', ['我先低头', '等对方来哄', '冷静一下再聊', '当场说清楚']],
+  [38, 'l', '理想的约会？', ['一起吃好吃的', '看电影', '到处散步', '在家待着']],
+  [39, 'l', '收礼物更喜欢？', ['实用的', '有心意的', '惊喜的', '贵的']],
+  [40, 'l', '纪念日应该？', ['认真庆祝', '简单吃顿饭', '一句祝福就好', '每天都是纪念日']],
+  [41, 'l', '吃醋的时候会？', ['直接说', '阴阳怪气', '默默生闷气', '我不吃醋']],
+  [42, 'l', '最喜欢被对方怎么叫？', ['叫名字', '宝宝宝贝', '专属外号', '喂']],
+  [43, 'l', '睡前最后一件事？', ['刷手机', '跟对方说晚安', '听歌或播客', '倒头就睡']],
+  [44, 'l', '被夸的时候？', ['很开心', '假装淡定', '害羞', '马上夸回去']],
+  [45, 'l', '最受不了对方？', ['已读不回', '敷衍地嗯嗯', '迟到', '忘记重要的日子']],
+  [46, 'l', '最喜欢哪种惊喜？', ['突然出现', '手写的信', '偷偷准备的礼物', '别给我惊喜']],
+  [47, 'h', '中了一千万先做什么？', ['先存起来', '买房', '环游世界', '先躺平一年']],
+  [48, 'h', '可以拥有一个超能力？', ['瞬间移动', '读心', '时间暂停', '隐身']],
+  [49, 'h', '只能养一种？', ['猫', '狗', '都要', '云养就好']],
+  [50, 'h', '可以回到过去改一件事，改吗？', ['改', '不改，现在挺好']],
+  [51, 'h', '末日前最后一顿吃？', ['火锅', '烧烤', '家里做的饭', '炸鸡可乐']],
+  [52, 'h', '如果放一整年假？', ['到处旅行', '学个新技能', '宅到天荒地老', '回家陪家人']],
+  [53, 'h', '下辈子想当？', ['一只猫', '一棵树', '还是当人', '一朵云']],
+  [54, 'h', '流落荒岛只能带一样？', ['手机（没信号）', '一本厚书', '一把刀', '带上对象']],
+  [55, 'h', '以后更想住在？', ['热闹的大城市', '安静的小城', '海边', '山里']],
+  [56, 'h', '突然多出一天假期？', ['补觉', '出门玩', '打游戏刷剧', '把拖着的事做完']],
+  [57, 'y', '见面第一件事想做？', ['一个大大的拥抱', '吃顿好的', '先睡觉倒时差', '看着对方傻笑']],
+  [58, 'y', '异地最难熬的时刻？', ['生病的时候', '过节的时候', '深夜睡不着', '看到别人成双成对']],
+  [59, 'y', '视频的时候更喜欢？', ['一直聊天', '各做各的，开着就好', '一起看剧', '一起吃饭']],
+  [60, 'y', '时差里最磨人的是？', ['我醒着 TA 睡了', '晚安和早安对不上', '总要换算时间', '已经习惯了']],
+  [61, 'y', '想对方的时候会？', ['直接发消息', '翻聊天记录', '看照片', '忍着']],
+  [62, 'y', '下次见面最想一起？', ['逛超市做饭', '去旅行', '哪儿都不去', '把想吃的都吃一遍']],
+  [63, 'y', '最喜欢的联系方式？', ['视频', '语音', '打字', '发表情包']],
+  [64, 'y', '机场接机最想要？', ['一束花', '一个拥抱', '一杯奶茶', '帮我拿行李就行']],
+  [65, 'y', '分别的时候？', ['一定会哭', '忍住不哭', '假装很酷', '转身就开始想']],
+  [66, 'y', '飞去见面，你会？', ['提前说好，一起倒数', '偷偷去，给个惊喜']],
+  [67, 'd', '压力大的时候？', ['吃东西', '睡觉', '运动', '找人吐槽']],
+  [68, 'd', '更怕哪个？', ['虫子', '鬼片', '打针', '社交']],
+  [69, 'd', '朋友聚会上通常是？', ['气氛担当', '安静听的', '负责拍照的', '想早点回家的']],
+  [70, 'd', '冬天和夏天哪个更难熬？', ['冬天', '夏天']],
+  [71, 'l', '给人选礼物的时候？', ['早早准备', '最后一刻才买', '直接问想要什么']],
+  [72, 'd', '最常用的表情包类型？', ['猫猫狗狗', '沙雕搞笑', '可爱卖萌', '文字梗']],
+  [73, 't', '迷路了会？', ['看地图', '问路人', '凭感觉走', '打电话求助']],
+  [74, 'd', '钱更愿意花在？', ['吃', '穿', '玩', '存着']],
+  [75, 'd', '做决定的时候？', ['很果断', '纠结很久', '问别人意见', '抛硬币']],
+  [76, 'd', '被吵醒之后？', ['起床气很大', '迷迷糊糊', '秒清醒', '还能继续睡']],
+  [77, 'f', '喝热水这件事？', ['每天必须', '偶尔', '只喝冰的', '奶茶也是水']],
+  [78, 'f', '排队很长的网红店？', ['排！', '换一家', '看有多想吃', '下次再说']],
+  [79, 'l', '生日更想怎么过？', ['一群朋友热闹', '两个人安静过', '自己待着', '跟平时一样']],
+  [80, 'h', '理想的家里一定要有？', ['大沙发', '大厨房', '大书桌', '大浴缸']],
+
+  /* —— 人生观 —— */
+  [81, 'v', '人生最重要的是？', ['健康', '家人和爱的人', '自由', '成就']],
+  [82, 'v', '更想要哪种人生？', ['安稳踏实', '起起伏伏但精彩']],
+  [83, 'v', '工作对你来说主要是？', ['赚钱的手段', '实现自我', '两者都要', '能不上班最好']],
+  [84, 'v', '成功的定义更接近？', ['赚到很多钱', '做着喜欢的事', '家庭幸福', '被人尊重']],
+  [85, 'v', '面对一个有风险的好机会？', ['冲了再说', '想清楚再决定', '稳妥为主', '先问另一半的意见']],
+  [86, 'v', '你更相信？', ['努力大于天赋', '天赋大于努力', '选择大于努力', '运气也很重要']],
+  [87, 'v', '到三十五岁，最想拥有？', ['稳定的事业', '自己的房子', '一个小家', '说走就走的自由']],
+  [88, 'v', '命运这回事？', ['掌握在自己手里', '一半一半', '很多事早就注定']],
+  [89, 'v', '遇到重大挫折，你会？', ['自己消化', '找最亲的人倾诉', '马上想办法解决', '先逃避一阵']],
+  [90, 'v', '更害怕哪种状态？', ['一成不变', '动荡不安', '孤独', '平庸']],
+  [91, 'v', '学历和名校这件事？', ['很重要', '是块敲门砖', '没那么重要', '看行业']],
+  [92, 'v', '如果钱够花了，还会工作吗？', ['会，喜欢有事做', '换个喜欢但不赚钱的', '不会，彻底躺平']],
+  [93, 'v', '更看重过程还是结果？', ['过程', '结果']],
+  [94, 'v', '人生更像？', ['一场马拉松', '一次旅行', '一场游戏', '一份答卷']],
+  [95, 'v', '对"躺平"的看法？', ['可以理解，我也想躺', '偶尔躺躺就好', '不认同', '躺不平也卷不动']],
+  [96, 'v', '以后想在哪里长期生活？', ['回国', '留在国外', '哪里机会好去哪里', '对方在哪我在哪']],
+  [97, 'v', '大城市的机会和小城市的安逸？', ['大城市', '小城市', '年轻在大城市，以后回小城', '无所谓']],
+  [98, 'v', '你觉得人会变吗？', ['会，人一直在变', '本性难移', '只有自己想变才会变']],
+
+  /* —— 金钱观 —— */
+  [99, 'm', '情侣之间花钱？', ['AA 最清楚', '谁宽裕谁多出', '轮流请', '不用分那么清']],
+  [100, 'm', '结婚以后钱怎么管？', ['一个人统一管', '各管各的', '共同账户加各自零花', '还没想过']],
+  [101, 'm', '存钱还是享受当下？', ['能存就存', '一半一半', '先享受', '月光']],
+  [102, 'm', '买房这件事？', ['一定要买', '有条件再买', '租房也挺好', '无所谓']],
+  [103, 'm', '朋友开口借一笔不小的钱？', ['借，朋友嘛', '看关系和数额', '先和另一半商量', '不借']],
+  [104, 'm', '花多少钱以上要先和对方商量？', ['几百', '几千', '上万', '自己的钱自己决定']],
+  [105, 'm', '更愿意把钱花在？', ['旅行美食这类体验', '数码包包这类东西', '自我提升', '存起来有安全感']],
+  [106, 'm', '对彩礼和嫁妆的看法？', ['按习俗来', '意思一下就行', '不需要', '听父母的']],
+  [107, 'm', '两个人的收入差距？', ['谁高都无所谓', '差不多最好', '希望对方高一些', '希望自己高一些']],
+  [108, 'm', '给父母钱这件事？', ['应该定期给', '过年过节表示', '父母需要时再给', '各自管各自的父母']],
+  [109, 'm', '为了高薪去做不喜欢的工作？', ['会，先赚钱', '短期可以', '不会', '看有多高']],
+  [110, 'm', '消费观更接近？', ['贵的才是好的', '性价比至上', '喜欢最重要', '能省则省']],
+  [111, 'm', '伴侣有自己的小金库？', ['不能接受', '数额不大无所谓', '完全理解', '我也想有']],
+  [112, 'm', '婚前财产要不要说清楚？', ['要，白纸黑字', '口头说清就行', '不用分那么清', '还没想过']],
+
+  /* —— 感情观 —— */
+  [113, 'g', '另一半的手机？', ['可以随便看', '可以看但没必要', '各自有隐私', '绝对不看']],
+  [114, 'g', '和前任还能做朋友吗？', ['可以', '不联系最好', '看是不是和平分手', '绝对不行']],
+  [115, 'g', '善意的谎言？', ['可以接受', '尽量不要', '绝不接受', '别让我发现就行']],
+  [116, 'g', '恋爱中最重要的是？', ['信任', '沟通', '陪伴', '新鲜感']],
+  [117, 'g', '感情里更需要？', ['很多的陪伴', '各自的空间', '两者平衡']],
+  [118, 'g', '对方和关系很好的朋友单独出去玩？', ['完全没问题', '提前说一声就好', '会有点介意', '不太能接受']],
+  [119, 'g', '爱情和面包？', ['爱情优先', '面包优先', '都要', '先有面包再谈爱情']],
+  [120, 'g', '多久没联系会不安？', ['几个小时', '一天', '两三天', '不太会不安']],
+  [121, 'g', '吵架可以隔夜吗？', ['不行，当天解决', '可以，冷静后再说', '看情况']],
+  [122, 'g', '另一半最打动人的品质？', ['善良', '上进', '有趣', '情绪稳定']],
+  [123, 'g', '感情里最不能接受的是？', ['欺骗', '冷暴力', '不上进', '控制欲太强']],
+  [124, 'g', '感情变淡了怎么办？', ['一起找新鲜感', '好好谈一次', '顺其自然', '这很正常']],
+  [125, 'g', '相信一辈子只爱一个人吗？', ['相信', '很难但向往', '不太相信', '不重要，珍惜当下']],
+  [126, 'g', '事业和感情冲突时？', ['事业优先', '感情优先', '尽量兼顾', '看处在什么阶段']],
+  [127, 'g', '为了对方换一个城市或国家生活？', ['愿意', '看发展机会', '希望对方来我这边', '一起去第三个地方']],
+  [128, 'g', '异地恋最多能接受多久？', ['一年以内', '两三年', '只要有尽头都行', '感情够好不设限']],
+  [129, 'g', '仪式感重要吗？', ['非常重要', '偶尔有就好', '不重要', '心意比形式重要']],
+  [130, 'g', '在感情里你更像？', ['付出更多的那个', '被照顾的那个', '势均力敌', '看心情切换']],
+
+  /* —— 家庭观 —— */
+  [131, 'j', '关于结婚？', ['一定要结', '遇到对的人就结', '不结也可以', '还没想好']],
+  [132, 'j', '理想的结婚年龄？', ['25 岁前后', '28 岁前后', '30 岁以后', '不设限']],
+  [133, 'j', '关于要孩子？', ['想要', '不想要', '顺其自然', '还没想好']],
+  [134, 'j', '如果要孩子，想要几个？', ['一个', '两个', '越多越热闹', '不要']],
+  [135, 'j', '婚后和父母同住？', ['可以', '住得近就好', '不要同住', '看情况']],
+  [136, 'j', '婚礼想怎么办？', ['热热闹闹大办', '小型温馨的', '旅行结婚', '领证就好']],
+  [137, 'j', '家务怎么分？', ['平分', '谁有空谁做', '谁擅长谁做', '请人或交给机器']],
+  [138, 'j', '过年回谁家？', ['轮流', '两边都跑', '把父母接到一起', '各回各家']],
+  [139, 'j', '父母不同意你们在一起？', ['坚持自己的选择', '慢慢说服', '会很动摇', '听父母的']],
+  [140, 'j', '孩子的教育更看重？', ['成绩和升学', '快乐成长', '品格和习惯', '兴趣和特长']],
+  [141, 'j', '有了孩子，谁的事业为家庭让步？', ['谁收入低谁让步', '都不让步，请人帮忙', '轮流', '到时候再说']],
+  [142, 'j', '和对方父母的关系应该？', ['像自己父母一样亲', '客气尊重就好', '保持距离', '顺其自然']],
+  [143, 'j', '养宠物这件事？', ['一定要养', '可以养', '不想养', '对方想养就养']],
+  [144, 'j', '家里的大事怎么定？', ['商量着来', '谁在行听谁的', '一个人拍板就好', '小事各管，大事商量']],
+  [145, 'j', '理想的家是什么样？', ['热闹的大家庭', '两个人的小世界', '有娃有宠物', '住哪儿不重要，人对就行']],
+  [146, 'j', '老了以后想怎么过？', ['住养老社区', '和孩子住得近', '找个小城或乡下', '到处旅居']],
+
+  /* —— 处世 —— */
+  [147, 's', '朋友和恋人同时需要你？', ['先顾恋人', '先顾朋友', '看谁更急', '两边都尽力']],
+  [148, 's', '被人误解的时候？', ['一定要解释清楚', '懂的人自然懂', '看对方是谁', '憋着难受但不说']],
+  [149, 's', '看到不公平的事？', ['当场站出来', '事后想办法帮忙', '心里不舒服但不出声', '少管闲事']],
+  [150, 's', '交朋友更看重？', ['聊得来', '人品', '能互相帮助', '认识得久']],
+  [151, 's', '对人情世故的态度？', ['很重要，要学', '懂但不想迎合', '很累，能躲就躲', '真诚就够了']],
+  [152, 's', '别人请你帮一个不太想帮的忙？', ['还是会帮', '委婉拒绝', '直接拒绝', '看关系']],
+  [153, 's', '网上和人意见不合？', ['据理力争', '懒得吵', '默默拉黑', '只看不说']],
+  [154, 's', '规则和人情冲突时？', ['规则优先', '人情优先', '看事情大小']],
+  [155, 's', '更认同哪句话？', ['吃亏是福', '该争就要争', '看情况']],
+  [156, 's', '对陌生人的默认态度？', ['先信任', '先观察', '保持戒备']],
+  [157, 's', '一个人最重要的品质？', ['诚实', '善良', '责任感', '上进心']],
+  [158, 's', '你更理性还是更感性？', ['理性', '感性', '一半一半']],
+  [159, 's', '朋友在精不在多？', ['对，三五知己就够', '朋友越多越好', '一个人也挺好']],
+  [160, 's', '惹对方不开心了，但自己并没有错？', ['先道歉哄好再说', '把道理讲清楚', '等对方冷静', '各退一步']]
+];
+/* 悄悄话的提问。顺序不要改（链接里存的是序号），加新的请加在最后。 */
+const PROMPTS = [
+  '今天最想对 TA 说的一句话',
+  '今天遇到的一件小事',
+  '下次见面最想一起做的事',
+  '最近特别想吃的东西',
+  '用三个词形容今天的心情',
+  '最近在单曲循环的一首歌',
+  '此刻窗外是什么样子',
+  '夸对方一句'
+];
+const ROUND_SIZE = 5, NAME_MAX = 8, MSG_MAX = 60;
+const QMAP = new Map(BANK.map(x => [x[0], { id: x[0], c: x[1], q: x[2], o: x[3] }]));
+
+/* ============ 你画我猜词库 ============
+   [难度 0简单/1中等/2挑战, 提示分类, 用空格隔开的词]；一个词的其他叫法用 | 隔开，猜到哪个都算对。 */
+const WORDSRC = [
+  [0, '动物', '猫 狗 熊猫 长颈鹿 大象 兔子 企鹅 乌龟 蛇 鱼 蝴蝶 猪 鸭子 猴子 老虎 蜗牛 章鱼 鲸鱼 螃蟹 刺猬'],
+  [0, '吃的', '火锅 奶茶 西瓜 汉堡 披萨 饺子 面条 冰淇淋|雪糕 鸡蛋 香蕉 苹果 蛋糕 寿司 薯条 糖葫芦|冰糖葫芦 包子 咖啡 月饼 粽子 棒棒糖 爆米花 烤串|烧烤|羊肉串'],
+  [0, '东西', '雨伞|伞 眼镜 手机 电脑 钥匙 书包|背包 牙刷 剪刀 闹钟 台灯 耳机 行李箱|箱子 口罩 帽子 袜子 吹风机 充电宝 自拍杆 马桶 枕头'],
+  [0, '自然', '太阳 月亮 星星 彩虹 闪电 雪人 火山 仙人掌 向日葵 大树|树'],
+  [0, '交通', '飞机 自行车|单车 火车 轮船|船 地铁 热气球 火箭 公交车|公共汽车|巴士 滑板 直升机'],
+  [0, '地方', '长城 大本钟 金字塔 埃菲尔铁塔|巴黎铁塔|铁塔 摩天轮 机场 医院 图书馆 游乐园|游乐场 灯塔'],
+  [1, '动作', '睡觉 刷牙 跑步 游泳 钓鱼 打篮球|篮球 自拍 遛狗 做饭|炒菜 洗碗 堆雪人 放风筝 荡秋千 打喷嚏 举重 拔河 跳绳 洗澡 拥抱|抱抱 求婚'],
+  [1, '人物', '医生 厨师 警察 宇航员 圣诞老人 美人鱼 外卖员|外卖小哥|骑手 魔术师 画家 理发师'],
+  [1, '生活', '视频通话|视频|打视频 时差 倒时差 接机 机票 快递 外卖 加班 考试 失眠 堵车 搬家 排队 熬夜 减肥 相亲 婚礼|结婚 毕业 春节|过年 中秋节|中秋'],
+  [1, '东西', '表情包 二维码 红包 购物车 温度计|体温计 指南针 望远镜 降落伞 过山车 跷跷板'],
+  [2, '成语', '画蛇添足 对牛弹琴 守株待兔 掩耳盗铃 井底之蛙 鸡飞狗跳 一箭双雕 亡羊补牢 狐假虎威 雪中送炭 火上浇油 七上八下 人山人海 虎头蛇尾 画饼充饥 一见钟情 心有灵犀'],
+  [2, '词语', '异地恋 思念|想念 吃醋 社恐 起床气 选择困难症|选择困难 白日梦 黑眼圈 鸡皮疙瘩 月光族 夜猫子 单曲循环 回头率 电灯泡 小心眼']
+];
+const LEVELS = ['简单', '中等', '挑战'];
+const WORDS = [];
+WORDSRC.forEach(g => g[2].split(' ').forEach(t => { const a = t.split('|'); WORDS.push({ w: a[0], alts: a.slice(1), cat: g[1], lv: g[0] }); }));
+const DRAW_SECS = 90;
+const COLORS = ['#3E3936', '#C8524E', '#E08A3C', '#E6C24A', '#5E9A6E', '#4C7FB5', '#8F6BB3', '#8B5E3C'];
+const ERASER = 9, SIZES = [0.008, 0.02, 0.045], BOARD_BG = '#FFFDF8';
+
+/* ============ 实时线路 ============
+   公共的 MQTT 中转服务器，不需要注册。三条同时连，哪条通走哪条。
+   房间里的所有内容在发出前都用房间口令加密，中转服务器只看得到密文。 */
+const BROKERS = [
+  'wss://broker-cn.emqx.io:8084/mqtt',
+  'wss://broker.emqx.io:8084/mqtt',
+  'wss://broker.hivemq.com:8884/mqtt'
+];
+
+/* ============ 本机存储（只存在这台设备的浏览器里） ============ */
+const KEY = 'vdmoqi:v1';
+const store = loadStore();
+function loadStore() {
+  const base = { name: '', pending: {}, done: {}, seen: [], room: '', cid: '', pack: 'deep', mm: 0, dr: [0, 0] };
+  try {
+    const o = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (o && typeof o === 'object') {
+      if (typeof o.name === 'string') base.name = o.name.slice(0, NAME_MAX);
+      if (o.pending && typeof o.pending === 'object') base.pending = o.pending;
+      if (o.done && typeof o.done === 'object') base.done = o.done;
+      if (Array.isArray(o.seen)) base.seen = o.seen;
+      if (typeof o.room === 'string' && /^[a-z2-7]{16}$/.test(o.room)) base.room = o.room;
+      if (typeof o.cid === 'string' && /^[a-z0-9]{8}$/.test(o.cid)) base.cid = o.cid;
+      if (PACKS[o.pack]) base.pack = o.pack;
+      if (Number.isInteger(o.mm)) base.mm = o.mm;
+      if (Array.isArray(o.dr) && o.dr.length === 2) base.dr = [o.dr[0] | 0, o.dr[1] | 0];
+    }
+  } catch (e) { /* 存储不可用时照样能玩，只是不留记录 */ }
+  return base;
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+function rand(n) { let r = ''; while (r.length < n) r += Math.floor(Math.random() * 36).toString(36); return r; }
+if (!store.cid) { store.cid = rand(8); save(); }
+
+/* ============ 口令编码：留题模式下，整局内容都装在链接里 ============ */
+const XK = [86, 68, 109, 113, 49, 55];
+function utf8(s) { return new TextEncoder().encode(s); }
+function enc(obj) {
+  const bytes = utf8(JSON.stringify(obj));
+  let s = '';
+  for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i] ^ XK[i % XK.length]);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function dec(code) {
+  try {
+    let s = String(code).replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    const bin = atob(s), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i) ^ XK[i % XK.length];
+    return unpack(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)));
+  } catch (e) { return null; }
+}
+function packP(P) { return [P.n, P.a.join(''), P.g.join(''), P.m || '', Math.floor(P.t / 1000)]; }
+function pack(R) {
+  const o = { v: 1, r: R.r, p: R.p, q: R.q, A: packP(R.A) };
+  if (R.B) o.B = packP(R.B);
+  return o;
+}
+function digits(s, R) {
+  if (typeof s !== 'string' || s.length !== R.q.length || !/^\d+$/.test(s)) return null;
+  const out = [];
+  for (let i = 0; i < s.length; i++) {
+    const v = +s[i];
+    if (v >= QMAP.get(R.q[i]).o.length) return null;
+    out.push(v);
+  }
+  return out;
+}
+function cleanName(s) { return typeof s === 'string' ? s.trim().slice(0, NAME_MAX) : ''; }
+function unpackP(arr, R) {
+  if (!Array.isArray(arr)) return null;
+  const a = digits(arr[1], R), g = digits(arr[2], R);
+  if (!a || !g) return null;
+  return { n: cleanName(arr[0]) || 'TA', a: a, g: g, m: typeof arr[3] === 'string' ? arr[3].slice(0, MSG_MAX) : '', t: (Number(arr[4]) || 0) * 1000 };
+}
+function cleanRound(o) {          // 只校验题目部分；返回 null=坏的，{error}=版本太新
+  if (!o || typeof o !== 'object') return null;
+  if (typeof o.r !== 'string' || !/^[a-z0-9]{4,12}$/.test(o.r)) return null;
+  if (!Array.isArray(o.q) || o.q.length < 1 || o.q.length > 10) return null;
+  for (const id of o.q) {
+    if (!Number.isInteger(id)) return null;
+    if (!QMAP.has(id)) return { error: 'version' };
+  }
+  return { r: o.r, p: (Number.isInteger(o.p) && o.p >= 0 && o.p < PROMPTS.length) ? o.p : 0, q: o.q.slice() };
+}
+function unpack(o) {
+  if (!o || typeof o !== 'object') return null;
+  if (o.v !== 1) return (typeof o.v === 'number' && o.v > 1) ? { error: 'version' } : null;
+  const R = cleanRound(o);
+  if (!R || R.error) return R;
+  R.A = unpackP(o.A, R);
+  if (!R.A) return null;
+  if (o.B !== undefined) { R.B = unpackP(o.B, R); if (!R.B) return null; }
+  return R;
+}
+function findCode(text) {
+  const t = String(text || '');
+  const m = t.match(/c=([A-Za-z0-9_-]{16,})/);
+  if (m) return m[1];
+  const all = t.match(/[A-Za-z0-9_-]{24,}/g);
+  return all ? all.sort((a, b) => b.length - a.length)[0] : '';
+}
+
+/* ============ 默契问答逻辑 ============ */
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function pickQuestions(n, packId) {
+  const cats = (PACKS[packId] || PACKS.mix).cats;
+  const all = BANK.filter(x => cats.indexOf(x[1]) >= 0).map(x => x[0]);
+  const seen = new Set(store.seen);
+  let pool = all.filter(id => !seen.has(id));
+  if (pool.length < n) {             // 这个范围的题都玩过了，从头再来
+    const inPack = new Set(all);
+    store.seen = store.seen.filter(id => !inPack.has(id));
+    pool = all.slice();
+  }
+  shuffle(pool);
+  const out = [], used = new Set();
+  for (const id of pool) {            // 先保证每个分类各来一题
+    const c = QMAP.get(id).c;
+    if (!used.has(c)) { out.push(id); used.add(c); if (out.length === n) break; }
+  }
+  for (const id of pool) { if (out.length >= n) break; if (out.indexOf(id) < 0) out.push(id); }
+  return shuffle(out);
+}
+function newRound() {
+  return { r: rand(6), p: Math.floor(Math.random() * PROMPTS.length), q: pickQuestions(ROUND_SIZE, store.pack) };
+}
+function markSeen(ids) {
+  const s = new Set(store.seen);
+  ids.forEach(id => s.add(id));
+  store.seen = Array.from(s);
+}
+function score(R) {
+  let ac = 0, bc = 0, same = 0;
+  const n = R.q.length;
+  for (let i = 0; i < n; i++) {
+    if (R.A.g[i] === R.B.a[i]) ac++;      // A 猜中了 B
+    if (R.B.g[i] === R.A.a[i]) bc++;      // B 猜中了 A
+    if (R.A.a[i] === R.B.a[i]) same++;
+  }
+  return { ac: ac, bc: bc, same: same, n: n, pct: Math.round((ac + bc) / (2 * n) * 100) };
+}
+function verdict(p) {
+  if (p >= 100) return '心有灵犀';
+  if (p >= 80) return '默契满满';
+  if (p >= 60) return '相当了解对方';
+  if (p >= 40) return '还有惊喜可以挖';
+  if (p >= 20) return '多聊聊就懂了';
+  return '今天的 TA 是个谜';
+}
+
+/* ============ 小工具 ============ */
+function h(tag, attrs) {
+  const el = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (let i = 2; i < arguments.length; i++) add(el, arguments[i]);
+  return el;
+}
+function add(el, kid) {
+  if (kid == null || kid === false) return;
+  if (Array.isArray(kid)) { kid.forEach(k => add(el, k)); return; }
+  el.appendChild(kid.nodeType ? kid : document.createTextNode(String(kid)));
+}
+function setKids(el, kids) { el.textContent = ''; add(el, kids); }
+const ICON = {
+  sun: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6"/><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3M4.8 4.8l2.1 2.1M17.1 17.1l2.1 2.1M4.8 19.2l2.1-2.1M17.1 6.9l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7z"/></svg>'
+};
+function icon(name) { const s = document.createElement('span'); s.innerHTML = ICON[name]; return s.firstChild; }
+function fmtDate(ts) {
+  const d = new Date(ts), now = new Date();
+  const day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(now) - day(d)) / 864e5);
+  if (diff === 0) return '今天';
+  if (diff === 1) return '昨天';
+  return (d.getMonth() + 1) + '月' + d.getDate() + '日';
+}
+function fmtSecs(ms) { const s = Math.ceil(Math.max(0, ms) / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function normWord(s) { return String(s || '').toLowerCase().replace(/[\s\p{P}\p{S}]/gu, ''); }
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+function copyText(text) {
+  const ok = () => toast('已复制，去聊天里粘贴发送');
+  const fallback = () => {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+    let done = false;
+    try { done = document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+    if (done) ok(); else toast('没复制成功，请长按虚线框里的文字手动复制');
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(ok, fallback);
+  else fallback();
+}
+function doShare(text) {
+  navigator.share({ text: text }).catch(err => { if (!err || err.name !== 'AbortError') copyText(text); });
+}
+function baseUrl() { return /^https?:$/.test(location.protocol) ? location.origin + location.pathname : ''; }
+function shareText(R, code) {
+  const url = baseUrl(), n = R.q.length;
+  const tail = url ? (url + '#c=' + code) : ('复制这整段话，打开「菜狗默契」粘贴口令：\n#c=' + code);
+  if (R.B) return '【菜狗默契】结果出来啦，我们这局的默契度是 ' + score(R).pct + '%！点开看看 👉\n' + tail;
+  return '【菜狗默契】' + R.A.n + ' 出了 ' + n + ' 道题等你来答，看看我们有多默契 👉\n' + tail;
+}
+function inviteText() {
+  const url = baseUrl();
+  return '【菜狗默契】来我们的房间一起玩 👉\n' + (url ? url + '#r=' + store.room : '复制这整段话，打开「菜狗默契」粘贴口令：\n#r=' + store.room);
+}
+function shareBox(text, who) {
+  const ta = h('textarea', { class: 'sharetext', readonly: true, rows: '4', 'aria-label': '要发送的内容' });
+  ta.value = text;
+  ta.addEventListener('focus', () => ta.select());
+  const btns = h('div', { class: 'row' });
+  if (navigator.share) {
+    btns.appendChild(h('button', { class: 'btn primary', type: 'button', onclick: () => doShare(text) }, '发给 ' + who));
+    btns.appendChild(h('button', { class: 'btn ghost', type: 'button', onclick: () => copyText(text) }, '复制'));
+  } else {
+    btns.appendChild(h('button', { class: 'btn primary', type: 'button', onclick: () => copyText(text) }, '复制，去发给 ' + who));
+  }
+  return h('div', { class: 'sharebox' }, btns, ta);
+}
+function packPicker() {
+  const ids = ['deep', 'light', 'mix'];
+  const btns = ids.map(id => h('button', { type: 'button', onclick: () => { store.pack = id; save(); mark(); } }, PACKS[id].label));
+  const mark = () => btns.forEach((b, i) => { const on = store.pack === ids[i]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  mark();
+  return h('div', { class: 'seg', role: 'group', 'aria-label': '题目范围' }, btns);
+}
+
+/* ============ 两地时钟 ============ */
+const ZONES = [{ tz: 'Asia/Shanghai', label: '中国' }, { tz: 'Europe/London', label: '英国' }];
+function zoneNow(tz) {
+  const o = {};
+  new Intl.DateTimeFormat('zh-CN', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23', weekday: 'short' })
+    .formatToParts(new Date()).forEach(p => { o[p.type] = p.value; });
+  const hour = parseInt(o.hour, 10) % 24;
+  return { hour: hour, time: String(hour).padStart(2, '0') + ':' + o.minute, wd: o.weekday };
+}
+function zoneOffsetMin(tz) {
+  const now = Math.floor(Date.now() / 60000) * 60000, o = {};
+  new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' })
+    .formatToParts(new Date(now)).forEach(p => { o[p.type] = p.value; });
+  return Math.round((Date.UTC(+o.year, +o.month - 1, +o.day, (+o.hour) % 24, +o.minute) - now) / 60000);
+}
+function dayPart(hr) {
+  if (hr < 6) return '深夜，多半在睡觉';
+  if (hr < 9) return '清晨';
+  if (hr < 12) return '上午';
+  if (hr < 14) return '中午';
+  if (hr < 18) return '下午';
+  if (hr < 23) return '晚上';
+  return '深夜';
+}
+function clockCard() {
+  const cell = z => {
+    const c = zoneNow(z.tz), night = c.hour < 6 || c.hour >= 19;
+    return h('div', { class: 'clock' },
+      h('div', { class: 'place' }, icon(night ? 'moon' : 'sun'), z.label + ' · ' + c.wd),
+      h('div', { class: 'time' }, c.time),
+      h('div', { class: 'part' }, dayPart(c.hour)));
+  };
+  let gap = null;
+  try {
+    const d = Math.abs(zoneOffsetMin(ZONES[0].tz) - zoneOffsetMin(ZONES[1].tz)) / 60;
+    gap = h('div', { class: 'gap' }, '时差', h('b', null, d + ' 小时'));
+  } catch (e) { gap = h('div', { class: 'gap' }); }
+  return h('section', { class: 'card clocks', id: 'clocks', 'aria-label': '两地时间' }, cell(ZONES[0]), gap, cell(ZONES[1]));
+}
+setInterval(() => {
+  const old = document.getElementById('clocks');
+  if (old) { try { old.replaceWith(clockCard()); } catch (e) {} }
+}, 15000);
+
+/* ============ 实时连接：极简 MQTT 客户端 ============ */
+function mqStr(s) { const b = utf8(s), o = new Uint8Array(b.length + 2); o[0] = b.length >> 8; o[1] = b.length & 255; o.set(b, 2); return o; }
+function mqPacket(head, parts) {
+  let len = 0; parts.forEach(p => { len += p.length; });
+  const rl = []; let x = len;
+  do { let d = x % 128; x = Math.floor(x / 128); if (x > 0) d |= 128; rl.push(d); } while (x > 0);
+  const out = new Uint8Array(1 + rl.length + len);
+  out[0] = head; out.set(rl, 1);
+  let off = 1 + rl.length;
+  parts.forEach(p => { out.set(p, off); off += p.length; });
+  return out;
+}
+function Line(url, topic, onData, onChange) {
+  const L = { url: url, up: false, ws: null, dead: false };
+  let buf = new Uint8Array(0), pingT = 0, retryT = 0, tries = 0, lastRx = 0, lastPing = 0;
+  function open() {
+    if (L.dead) return;
+    clearTimeout(retryT);
+    let ws;
+    try { ws = new WebSocket(url, 'mqtt'); } catch (e) { again(); return; }
+    L.ws = ws; ws.binaryType = 'arraybuffer'; buf = new Uint8Array(0);
+    ws.onopen = () => {
+      if (L.ws !== ws) return;
+      lastRx = Date.now();
+      ws.send(mqPacket(0x10, [mqStr('MQTT'), new Uint8Array([4, 2, 0, 30]), mqStr('vd' + rand(12))]));   // CONNECT
+    };
+    ws.onmessage = ev => { if (L.ws !== ws) return; lastRx = Date.now(); feed(new Uint8Array(ev.data)); };
+    ws.onclose = () => { if (L.ws !== ws) return; drop(); again(); };
+    ws.onerror = () => { try { ws.close(); } catch (e) {} };
+  }
+  function drop() { clearInterval(pingT); const was = L.up; L.up = false; L.ws = null; if (was) onChange(); }
+  function again() { if (L.dead) return; tries++; clearTimeout(retryT); retryT = setTimeout(open, Math.min(8000, 500 * Math.pow(2, Math.min(tries, 4)))); }
+  function feed(chunk) {
+    const nb = new Uint8Array(buf.length + chunk.length); nb.set(buf); nb.set(chunk, buf.length); buf = nb;
+    for (;;) {
+      if (buf.length < 2) return;
+      let mul = 1, len = 0, i = 1, d;
+      do { if (i >= buf.length) return; d = buf[i++]; len += (d & 127) * mul; mul *= 128; } while ((d & 128) && i < 5);
+      if (buf.length < i + len) return;
+      const b0 = buf[0], body = buf.slice(i, i + len);
+      buf = buf.slice(i + len);
+      handle(b0, body);
+    }
+  }
+  function handle(b0, body) {
+    const type = b0 >> 4, ws = L.ws;
+    if (!ws) return;
+    if (type === 2) {                                   // CONNACK → 订阅房间
+      if (body[1] === 0) ws.send(mqPacket(0x82, [new Uint8Array([0, 1]), mqStr(topic), new Uint8Array([0])]));
+      else { try { ws.close(); } catch (e) {} }
+    } else if (type === 9) {                            // SUBACK → 这条线路通了
+      tries = 0; L.up = true; lastPing = Date.now();
+      clearInterval(pingT); pingT = setInterval(ping, 4000);
+      onChange();
+    } else if (type === 3) {                            // PUBLISH
+      let off = 2 + ((body[0] << 8) | body[1]);
+      if ((b0 >> 1) & 3) off += 2;
+      onData(body.slice(off));
+    }
+  }
+  function ping() {
+    const ws = L.ws, now = Date.now();
+    if (!ws || ws.readyState !== 1) return;
+    if (now - lastRx > 16000) { try { ws.close(); } catch (e) {} return; }       // 太久没动静，当作断了
+    if (now - lastPing > 11000) { lastPing = now; try { ws.send(new Uint8Array([0xC0, 0])); } catch (e) {} }
+  }
+  L.send = bytes => {
+    const ws = L.ws;
+    if (!L.up || !ws || ws.readyState !== 1) return false;
+    try { ws.send(mqPacket(0x30, [mqStr(topic), bytes])); return true; } catch (e) { return false; }
+  };
+  L.kick = () => {                                      // 从后台切回来时，马上检查并重连
+    if (L.dead) return;
+    const ws = L.ws;
+    if (!ws || ws.readyState > 1) { tries = 0; open(); }
+    else if (ws.readyState === 1 && Date.now() - lastRx > 7000) { tries = 0; try { ws.close(); } catch (e) {} }
+  };
+  L.close = () => {
+    L.dead = true; clearTimeout(retryT); clearInterval(pingT);
+    const ws = L.ws; L.ws = null; L.up = false;
+    if (ws) { try { if (ws.readyState === 1) ws.send(new Uint8Array([0xE0, 0])); ws.close(); } catch (e) {} }
+  };
+  open();
+  return L;
+}
+
+/* ============ 房间：加密、在线状态、消息分发 ============ */
+const net = { on: false, fail: false, secret: '', key: null, lines: [], inst: rand(5), seq: 0, seen: new Map(),
+  peer: null, chain: Promise.resolve(), rx: Promise.resolve(), hbT: 0, wasUp: false, since: 0 };
+let openToken = 0;
+let G = null;                       // 当前正在玩的实时游戏
+const quitSids = new Set();
+function newSecret() {
+  const abc = 'abcdefghijklmnopqrstuvwxyz234567', b = new Uint8Array(16);
+  if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(b); else for (let i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256);
+  let s = ''; b.forEach(x => { s += abc[x & 31]; });
+  return s;
+}
+async function derive(secret) {
+  const kb = await crypto.subtle.digest('SHA-256', utf8('vdmoqi-key:' + secret));
+  const key = await crypto.subtle.importKey('raw', kb, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+  const tb = new Uint8Array(await crypto.subtle.digest('SHA-256', utf8('vdmoqi-topic:' + secret)));
+  let hex = '';
+  for (let i = 0; i < 10; i++) hex += ('0' + tb[i].toString(16)).slice(-2);
+  return { key: key, topic: 'vdmoqi/1/' + hex };
+}
+async function roomOpen(secret) {
+  if (net.on && net.secret === secret) return true;
+  roomClose();
+  if (!(window.crypto && crypto.subtle && window.WebSocket)) { net.fail = true; return false; }
+  const tk = ++openToken;
+  let k;
+  try { k = await derive(secret); } catch (e) { net.fail = true; return false; }
+  if (tk !== openToken) return false;
+  net.on = true; net.fail = false; net.secret = secret; net.key = k.key; net.peer = null; net.wasUp = false; net.since = Date.now();
+  net.lines = BROKERS.map(u => Line(u, k.topic, onBytes, onLines));
+  net.hbT = setInterval(heartbeat, 4000);
+  return true;
+}
+function roomClose() {
+  openToken++;
+  if (!net.on) return;
+  send('bye');
+  const lines = net.lines;
+  net.chain.then(() => lines.forEach(L => L.close()));
+  clearInterval(net.hbT);
+  net.on = false; net.lines = []; net.peer = null; net.key = null;
+  G = null;
+}
+function linesUp() { let n = 0; net.lines.forEach(L => { if (L.up) n++; }); return n; }
+function peerOn() { return !!(net.peer && Date.now() - net.peer.at < 11000); }
+function peerName() { return (net.peer && net.peer.n) || 'TA'; }
+function send(type, data) {
+  if (!net.on) return;
+  const msg = Object.assign({ t: type, f: store.cid, u: net.inst, i: ++net.seq }, data || {});
+  const key = net.key, lines = net.lines;
+  net.chain = net.chain.then(async () => {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, utf8(JSON.stringify(msg))));
+    const out = new Uint8Array(12 + ct.length);
+    out.set(iv); out.set(ct, 12);
+    lines.forEach(L => L.send(out));
+  }).catch(() => {});
+}
+function onBytes(bytes) {
+  const key = net.key;
+  net.rx = net.rx.then(async () => {
+    if (!net.on || net.key !== key || bytes.length < 29) return;
+    let m;
+    try {
+      const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(0, 12) }, key, bytes.slice(12));
+      m = JSON.parse(new TextDecoder().decode(pt));
+    } catch (e) { return; }                              // 不是这个房间的消息
+    if (!net.on || net.key !== key) return;
+    if (!m || typeof m !== 'object' || typeof m.f !== 'string' || typeof m.t !== 'string' || m.f === store.cid) return;
+    const id = m.u + ':' + m.i;                          // 三条线路会各送一份，只处理第一份
+    if (net.seen.has(id)) return;
+    net.seen.set(id, 1);
+    if (net.seen.size > 4000) { let n = 0; for (const k of net.seen.keys()) { net.seen.delete(k); if (++n >= 2000) break; } }
+    try { onMsg(m); } catch (e) { /* 一条坏消息不应该弄坏整个连接 */ }
+  }).catch(() => {});
+}
+function onMsg(m) {
+  const wasOn = peerOn();
+  if (net.peer && net.peer.id !== m.f && wasOn) return;                  // 房间里已经有两个人了
+  const isNew = !net.peer || net.peer.id !== m.f || net.peer.u !== m.u || !wasOn;
+  const name = cleanName(m.n) || (net.peer && net.peer.id === m.f ? net.peer.n : '');
+  net.peer = { id: m.f, u: m.u, n: name || 'TA', at: Date.now() };
+  if (m.t === 'bye') { net.peer.at = 0; syncView(); return; }
+  if (isNew) { send('hi', { n: store.name }); sendState(); }
+  switch (m.t) {
+    case 'hi': if (m.q && !isNew) sendState(); break;
+    case 'hb': break;
+    case 'open': onOpen(m); break;
+    case 'quit': onQuit(m); break;
+    case 'st': onState(m); break;
+    default:
+      if (G && m.sid === G.sid) {
+        if (G.g === 'draw') drMsg(m); else if (G.g === 'mm') mmMsg(m); else if (G.g === 'qa') qaMsg(m);
+      }
+  }
+  syncView();
+}
+function onLines() {
+  if (!net.on) return;
+  const up = linesUp() > 0;
+  if (up && !net.wasUp) send('hi', { n: store.name, q: 1 });
+  net.wasUp = up;
+  syncView();
+}
+function heartbeat() {
+  if (!net.on) return;
+  if (linesUp()) send('hb', { n: store.name });
+  syncView();
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !net.on) return;
+  net.lines.forEach(L => L.kick());
+  send('hi', { n: store.name, q: 1 });
+});
+window.addEventListener('pagehide', () => { if (net.on) send('bye'); });
+
+/* —— 开局、退出、断线后的状态同步 —— */
+function makeGame(g, sid, ts, by, init) {
+  if (typeof sid !== 'string' || typeof by !== 'string') return null;
+  const base = { g: g, sid: sid, ts: Number(ts) || Date.now(), by: by, init: init || null };
+  if (g === 'draw') {
+    base.rounds = [];
+    base.cur = { k: 0, by: by, phase: 'pick', choices: by === store.cid ? pick3() : null };
+    return base;
+  }
+  if (g === 'mm') { base.mine = []; base.theirs = []; return base; }
+  if (g === 'qa') {
+    const R = cleanRound(init && init.R);
+    if (!R || R.error) return null;
+    base.R = R; base.mine = null; base.theirs = null;
+    return base;
+  }
+  return null;
+}
+function gameOpen(g, init) {
+  if (!net.on || !peerOn()) { toast('等 TA 进房间再开始'); return; }
+  const ts = Math.max(Date.now(), G ? G.ts + 1 : 0);
+  if (G) quitSids.add(G.sid);
+  G = makeGame(g, rand(6), ts, store.cid, init);
+  send('open', { g: g, sid: G.sid, ts: ts, init: G.init });
+  enterGame();
+}
+function enterGame() {
+  if (G.g === 'draw') go('draw');
+  else if (G.g === 'mm') go('mm');
+  else go('play', { live: true, role: G.by === store.cid ? 'A' : 'B', R: G.R, step: 0, a: [], g: [], other: peerName() });
+}
+function gameQuit() {
+  if (G) { quitSids.add(G.sid); send('quit', { sid: G.sid }); G = null; }
+  go('room');
+}
+function onOpen(m) {
+  if (G && G.sid === m.sid) return;
+  if (G && !(m.ts > G.ts || (m.ts === G.ts && m.f > store.cid))) return;
+  const ng = makeGame(m.g, m.sid, m.ts, m.f, m.init);
+  if (!ng) { toast(peerName() + ' 用的是新版本，刷新一下页面'); return; }
+  G = ng; enterGame();
+}
+function onQuit(m) {
+  if (!G || G.sid !== m.sid) return;
+  quitSids.add(G.sid); G = null;
+  if (ui.view === 'draw' || ui.view === 'mm' || ui.view === 'wait' || ((ui.view === 'play' || ui.view === 'msg') && ui.live)) {
+    go('room'); toast(peerName() + ' 回到了房间');
+  }
+}
+function gameSnap() {
+  if (G.g === 'draw') return { rounds: G.rounds, cur: drPackCur() };
+  if (G.g === 'mm') return { w: G.mine };
+  return { P: G.mine ? packP(G.mine) : null };
+}
+function sendState() {
+  if (!G) return;
+  send('st', { g: G.g, sid: G.sid, ts: G.ts, by: G.by, init: G.init, d: gameSnap() });
+}
+function onState(m) {
+  if (typeof m.sid !== 'string' || !m.g) return;
+  if (quitSids.has(m.sid)) { send('quit', { sid: m.sid }); return; }
+  const d = (m.d && typeof m.d === 'object') ? m.d : {};
+  if (!G || G.sid !== m.sid) {
+    if (G && !(m.ts > G.ts)) return;
+    const ng = makeGame(m.g, m.sid, m.ts, m.by, m.init);
+    if (!ng) return;
+    G = ng; gameMerge(d, m.f); enterGame();
+    return;
+  }
+  gameMerge(d, m.f);
+}
+function gameMerge(d, from) {
+  if (G.g === 'draw') drMerge(d, from);
+  else if (G.g === 'mm') mmMsg({ t: 'mm-w', w: d.w });
+  else if (G.g === 'qa' && d.P) qaMsg({ t: 'qa-p', P: d.P });
+}
+
+/* ============ 你画我猜 ============ */
+const usedWords = new Set();
+const drTool = { c: 0, w: 1 };
+function pick3() {
+  const out = [];
+  for (let lv = 0; lv < 3; lv++) {
+    let pool = WORDS.filter(w => w.lv === lv && !usedWords.has(w.w));
+    if (!pool.length) pool = WORDS.filter(w => w.lv === lv);
+    out.push(pool[Math.floor(Math.random() * pool.length)]);
+  }
+  return out;
+}
+function drPick(w) {
+  const c = G.cur;
+  usedWords.add(w.w);
+  c.phase = 'draw'; c.word = w.w; c.alts = w.alts; c.len = Array.from(w.w).length; c.cat = w.cat;
+  c.dur = DRAW_SECS; c.endAt = Date.now() + c.dur * 1000; c.strokes = []; c.feed = []; c.nid = 0;
+  send('dr-round', { sid: G.sid, k: c.k, len: c.len, cat: c.cat, dur: c.dur });
+  render();
+}
+function drFinish(ok) {
+  const c = G.cur;
+  if (c.phase !== 'draw' || c.by !== store.cid) return;
+  drFlush();
+  const left = Math.max(0, c.endAt - Date.now());
+  c.phase = 'end'; c.ok = !!ok; c.pts = ok ? 10 + Math.ceil(left / (c.dur * 1000) * 10) : 0;
+  drRecord(c);
+  send('dr-end', { sid: G.sid, k: c.k, word: c.word, ok: c.ok, pts: c.pts });
+  render();
+}
+function drRecord(c) {
+  if (G.rounds.length !== c.k) return;
+  G.rounds.push({ by: c.by, word: c.word, ok: c.ok, pts: c.pts });
+  store.dr = [store.dr[0] + 1, store.dr[1] + (c.ok ? 1 : 0)]; save();
+}
+function drNext() {
+  const k = G.cur.k + 1;
+  G.cur = { k: k, by: store.cid, phase: 'pick', choices: pick3() };
+  send('dr-next', { sid: G.sid, k: k });
+  render();
+}
+function isNear(g, w) {
+  if (!g) return false;
+  if (w.indexOf(g) >= 0 || g.indexOf(w) >= 0) return true;
+  let shared = 0;
+  Array.from(new Set(Array.from(g))).forEach(ch => { if (w.indexOf(ch) >= 0) shared++; });
+  return shared >= Math.ceil(Array.from(w).length / 2);
+}
+function drJudge(x) {
+  const c = G.cur, g = normWord(x);
+  const hit = [c.word].concat(c.alts || []).some(w => normWord(w) === g);
+  const near = !hit && isNear(g, normWord(c.word));
+  c.feed.push({ x: x, ok: hit, near: near });
+  send('dr-judge', { sid: G.sid, k: c.k, x: x, ok: hit, near: near });
+  if (hit) drFinish(true);
+}
+function drFlush() {
+  if (!G || G.g !== 'draw') return;
+  const c = G.cur;
+  if (c.phase !== 'draw' || c.by !== store.cid || !c.strokes) return;
+  for (let i = Math.max(0, c.strokes.length - 3); i < c.strokes.length; i++) {
+    const s = c.strokes[i], sent = s.sent || 0;
+    if (s.p.length > sent) {
+      send('dr-s', { sid: G.sid, k: c.k, id: s.id, c: s.c, w: s.w, p: s.p.slice(sent) });
+      s.sent = s.p.length;
+    }
+  }
+}
+setInterval(drFlush, 80);
+function cleanStroke(s) {
+  if (!s || !Array.isArray(s.p)) return null;
+  const p = s.p.filter(v => Number.isFinite(v)).slice(0, 6000).map(v => Math.max(0, Math.min(1000, Math.round(v))));
+  if (p.length % 2) p.pop();
+  return { id: s.id, c: s.c === ERASER ? ERASER : (COLORS[s.c] ? s.c : 0), w: SIZES[s.w] ? s.w : 1, p: p };
+}
+function cleanFeed(f) {
+  return (Array.isArray(f) ? f : []).slice(-30).map(x => ({ x: String(x && x.x || '').slice(0, 12), ok: !!(x && x.ok), near: !!(x && x.near) }));
+}
+function drPackCur() {
+  const c = G.cur, mine = c.by === store.cid;
+  const o = { k: c.k, by: c.by, phase: c.phase };
+  if (c.phase !== 'pick') { o.len = c.len; o.cat = c.cat; o.dur = c.dur; o.left = c.endAt - Date.now(); }
+  if (c.phase === 'end') { o.word = c.word; o.ok = c.ok; o.pts = c.pts; }
+  if (mine && c.strokes) { o.strokes = c.strokes.map(s => ({ id: s.id, c: s.c, w: s.w, p: s.p })); o.feed = c.feed; }
+  return o;
+}
+function drUnpackCur(c, by) {
+  const o = { k: c.k, by: by, phase: c.phase === 'end' ? 'end' : (c.phase === 'draw' ? 'draw' : 'pick') };
+  if (o.phase === 'pick') { o.choices = by === store.cid ? pick3() : null; return o; }
+  o.len = Math.max(1, Math.min(12, c.len | 0)); o.cat = String(c.cat || '').slice(0, 6);
+  o.dur = Math.max(10, Math.min(600, c.dur | 0)); o.endAt = Date.now() + (Number(c.left) || 0);
+  o.strokes = (Array.isArray(c.strokes) ? c.strokes : []).map(cleanStroke).filter(Boolean);
+  o.feed = cleanFeed(c.feed);
+  if (o.phase === 'end') { o.word = String(c.word || '').slice(0, 12); o.ok = !!c.ok; o.pts = Math.max(0, Math.min(20, c.pts | 0)); }
+  return o;
+}
+function drMerge(d, from) {
+  if (Array.isArray(d.rounds) && d.rounds.length > G.rounds.length) {
+    G.rounds = d.rounds.slice(0, 500).map(r => ({ by: String(r && r.by || ''), word: String(r && r.word || '').slice(0, 12), ok: !!(r && r.ok), pts: Math.max(0, Math.min(20, (r && r.pts) | 0)) }));
+  }
+  const c = d.cur, mine = G.cur;
+  if (!c || !Number.isInteger(c.k) || c.k < 0) return;
+  live.key = '';                                                         // 这一轮的数据可能整个换掉，让页面重画
+  const iHold = mine.by === store.cid && mine.phase !== 'pick';          // 我手里有这一轮的画
+  if (c.by === from) {                                                   // 对方是画手：以对方为准
+    if (c.k > mine.k || (c.k === mine.k && !(iHold && store.cid < from))) {
+      const keep = (c.k === mine.k && mine.by === from && !Array.isArray(c.strokes)) ? mine.strokes : null;
+      G.cur = drUnpackCur(c, from);
+      if (keep && G.cur.strokes && !G.cur.strokes.length) G.cur.strokes = keep;
+    }
+  } else if (c.k > mine.k || (c.k === mine.k && mine.by !== store.cid)) { // 对方在等我画，但我这边没有这一轮了
+    if (c.phase === 'end') G.cur = drUnpackCur(c, store.cid);
+    else { G.cur = { k: c.k, by: store.cid, phase: 'pick', choices: pick3() }; send('dr-next', { sid: G.sid, k: c.k }); }
+  } else if (c.k === mine.k && mine.phase === 'pick' && c.phase === 'draw') {
+    send('dr-next', { sid: G.sid, k: c.k });                             // 我刷新过页面，词丢了：重新选
+  }
+}
+function drMsg(m) {
+  const c = G.cur;
+  if (m.t === 'dr-next') {
+    if (Number.isInteger(m.k) && m.k >= c.k) G.cur = { k: m.k, by: m.f, phase: 'pick', choices: null };
+    return;
+  }
+  if (m.t === 'dr-round') {
+    if (!Number.isInteger(m.k) || m.k < c.k) return;
+    G.cur = drUnpackCur({ k: m.k, phase: 'draw', len: m.len, cat: m.cat, dur: m.dur, left: (m.dur | 0) * 1000 }, m.f);
+    return;
+  }
+  if (m.k !== c.k) return;
+  if (m.t === 'dr-guess') {
+    if (c.by === store.cid && c.phase === 'draw') drJudge(String(m.x || '').slice(0, 12));
+    return;
+  }
+  if (m.f !== c.by) return;                                              // 下面的消息只认画手发的
+  if (m.t === 'dr-s' && c.phase === 'draw') {
+    let s = c.strokes.find(x => x.id === m.id);
+    const add = cleanStroke({ id: m.id, c: m.c, w: m.w, p: m.p });
+    if (!add) return;
+    if (!s) { s = { id: add.id, c: add.c, w: add.w, p: [] }; c.strokes.push(s); if (c.strokes.length > 600) c.strokes.shift(); }
+    const from = s.p.length / 2;
+    for (let i = 0; i < add.p.length && s.p.length < 6000; i++) s.p.push(add.p[i]);
+    if (live.board) live.board.seg(s, from);
+  } else if (m.t === 'dr-undo' && c.phase === 'draw') {
+    const i = c.strokes.findIndex(x => x.id === m.id);
+    if (i >= 0) { c.strokes.splice(i, 1); if (live.board) live.board.redraw(); }
+  } else if (m.t === 'dr-clear' && c.phase === 'draw') {
+    c.strokes.length = 0; if (live.board) live.board.redraw();
+  } else if (m.t === 'dr-judge' && c.phase === 'draw') {
+    const x = String(m.x || '').slice(0, 12);
+    const p = c.feed.find(f => f.wait && f.x === x);
+    if (p) { p.wait = false; p.ok = !!m.ok; p.near = !!m.near; } else c.feed.push({ x: x, ok: !!m.ok, near: !!m.near });
+  } else if (m.t === 'dr-end' && c.phase !== 'end') {
+    c.phase = 'end'; c.word = String(m.word || '').slice(0, 12); c.ok = !!m.ok; c.pts = Math.max(0, Math.min(20, m.pts | 0));
+    if (!c.strokes) c.strokes = [];
+    drRecord(c);
+  }
+}
+setInterval(() => {                                                       // 倒计时
+  if (ui.view !== 'draw' || !G || G.g !== 'draw') return;
+  const c = G.cur;
+  if (c.phase !== 'draw') return;
+  const left = c.endAt - Date.now();
+  if (live.timer) { live.timer.textContent = fmtSecs(left); live.timer.classList.toggle('low', left < 15000); }
+  if (c.by === store.cid && left <= 0) drFinish(false);
+}, 250);
+
+/* 画板：坐标统一存成 0–1000，两边屏幕大小不同也能画得一样 */
+function makeBoard(getStrokes, editable) {
+  const cv = h('canvas', { class: 'board' + (editable ? ' pen' : ''), role: 'img', 'aria-label': editable ? '画板，用手指或鼠标画' : '对方的画' });
+  const ctx = cv.getContext('2d');
+  let W = 0, cur = null;
+  function fit() {
+    const w = Math.round(cv.clientWidth);
+    if (!w) return;
+    cv.style.height = w + 'px';
+    const px = Math.round(w * Math.min(window.devicePixelRatio || 1, 3));
+    if (cv.width !== px) { cv.width = px; cv.height = px; }
+    W = px; redraw();
+  }
+  function seg(s, from) {
+    const p = s.p, n = p.length / 2;
+    if (!n || !W) return;
+    const eraser = s.c === ERASER;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = ctx.fillStyle = eraser ? BOARD_BG : (COLORS[s.c] || COLORS[0]);
+    ctx.lineWidth = (SIZES[s.w] || SIZES[1]) * (eraser ? 2.4 : 1) * W;
+    const X = i => p[i * 2] / 1000 * W, Y = i => p[i * 2 + 1] / 1000 * W;
+    if (n === 1) { ctx.beginPath(); ctx.arc(X(0), Y(0), ctx.lineWidth / 2, 0, 7); ctx.fill(); return; }
+    const a = Math.max(1, from);
+    ctx.beginPath(); ctx.moveTo(X(a - 1), Y(a - 1));
+    for (let i = a; i < n; i++) ctx.lineTo(X(i), Y(i));
+    ctx.stroke();
+  }
+  function redraw() {
+    if (!W) return;
+    ctx.fillStyle = BOARD_BG; ctx.fillRect(0, 0, W, W);
+    (getStrokes() || []).forEach(s => seg(s, 0));
+  }
+  if (editable) {
+    const pos = e => {
+      const r = cv.getBoundingClientRect(), cl = v => Math.max(0, Math.min(1000, Math.round(v)));
+      return [cl((e.clientX - r.left) / r.width * 1000), cl((e.clientY - r.top) / r.height * 1000)];
+    };
+    cv.addEventListener('pointerdown', e => {
+      const c = G && G.cur;
+      if (cur || !c || c.phase !== 'draw' || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      e.preventDefault();
+      try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+      c.nid = (c.nid | 0) + 1;
+      const s = { id: c.nid, c: drTool.c, w: drTool.w, p: pos(e), sent: 0 };
+      c.strokes.push(s);
+      cur = { s: s, pid: e.pointerId };
+      seg(s, 0);
+    });
+    cv.addEventListener('pointermove', e => {
+      if (!cur || e.pointerId !== cur.pid) return;
+      e.preventDefault();
+      const s = cur.s, from = s.p.length / 2;
+      let evs = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
+      if (!evs || !evs.length) evs = [e];
+      evs.forEach(ev => {
+        const xy = pos(ev), n = s.p.length;
+        if (n >= 6000 || Math.abs(xy[0] - s.p[n - 2]) + Math.abs(xy[1] - s.p[n - 1]) < 3) return;
+        s.p.push(xy[0], xy[1]);
+      });
+      if (s.p.length / 2 > from) seg(s, from);
+    });
+    const up = e => { if (cur && e.pointerId === cur.pid) cur = null; };
+    cv.addEventListener('pointerup', up);
+    cv.addEventListener('pointercancel', up);
+  }
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(cv);
+  else window.addEventListener('resize', fit);
+  requestAnimationFrame(fit); setTimeout(fit, 120);
+  return { el: cv, seg: seg, redraw: redraw, fit: fit };
+}
+
+/* ============ 心电感应 ============ */
+function mmTurn() { return Math.min(G.mine.length, G.theirs.length); }
+function mmDone() { const t = mmTurn(); return t > 0 && normWord(G.mine[t - 1]) === normWord(G.theirs[t - 1]); }
+function mmMsg(m) {
+  if (m.t !== 'mm-w' || !Array.isArray(m.w) || m.w.length < G.theirs.length) return;
+  G.theirs = m.w.slice(0, 99).map(x => Array.from(String(x || '')).slice(0, 8).join(''));
+  mmCheck();
+}
+function mmCheck() {
+  if (!G.rec && mmDone()) {
+    G.rec = true;
+    const t = mmTurn();
+    if (!store.mm || t < store.mm) { store.mm = t; save(); }
+  }
+}
+function mmSubmit(raw) {
+  const t = mmTurn();
+  if (G.mine.length > t || mmDone()) return false;
+  const w = Array.from(String(raw || '').trim()).slice(0, 8).join('');
+  if (!normWord(w)) { toast('先写一个词'); return false; }
+  const usedBefore = G.mine.slice(0, t).concat(G.theirs.slice(0, t)).map(normWord);
+  if (usedBefore.indexOf(normWord(w)) >= 0) { toast('这个词已经出现过了，换一个'); return false; }
+  G.mine.push(w);
+  send('mm-w', { sid: G.sid, w: G.mine });
+  mmCheck();
+  return true;
+}
+
+/* ============ 实时默契问答 ============ */
+function qaMsg(m) {
+  if (m.t !== 'qa-p' || G.theirs) return;
+  const P = unpackP(m.P, G.R);
+  if (!P) return;
+  G.theirs = P;
+  if (ui.view === 'wait') qaCheck();
+  else if ((ui.view === 'play' || ui.view === 'msg') && ui.live) toast(peerName() + ' 答完了，就等你啦');
+}
+function qaCheck() {
+  if (!G || G.g !== 'qa' || !G.mine) return;
+  if (!G.theirs) { go('wait'); return; }
+  const iAmA = G.by === store.cid;
+  const R = { r: G.R.r, p: G.R.p, q: G.R.q, A: iAmA ? G.mine : G.theirs, B: iAmA ? G.theirs : G.mine };
+  store.done[R.r] = { c: enc(pack(R)), role: iAmA ? 'A' : 'B', t: Date.now(), live: 1 };
+  save();
+  go('reveal', { R: R, live: true });
+}
+
+/* ============ 页面 ============ */
+const app = document.getElementById('app');
+let ui = { view: 'home' };
+let live = { key: '' };              // 当前页面里需要局部刷新的东西
+function go(view, data) {
+  ui = Object.assign({ view: view }, data || {});
+  render();
+  window.scrollTo(0, 0);
+}
+function viewKey() {
+  const v = ui.view;
+  if (v === 'room') return ['room', net.on, net.fail, linesUp(), peerOn(), peerName(), roomStuck()].join('|');
+  if (v === 'draw' && G && G.g === 'draw') return ['draw', G.sid, G.cur.k, G.cur.phase, G.cur.by === store.cid].join('|');
+  if (v === 'mm' && G && G.g === 'mm') { const t = mmTurn(); return ['mm', G.sid, t, G.mine.length > t, mmDone()].join('|'); }
+  return v;
+}
+function render() {
+  live = { key: viewKey() };
+  const node = (VIEWS[ui.view] || VIEWS.home)();
+  if (app.replaceChildren) app.replaceChildren(node);
+  else { app.textContent = ''; app.appendChild(node); }   // 兼容旧一点的手机浏览器
+}
+function syncView() {                 // 网络上来了新东西：结构变了就重画，否则只做局部刷新
+  if (viewKey() !== live.key) render();
+  else if (live.refresh) live.refresh();
+}
+function clearHash() {
+  if (location.hash) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+}
+function goHome() { clearHash(); roomClose(); go('home'); }
+function brand() {
+  return h('header', { class: 'brand' },
+    h('div', { class: 'mark', 'aria-hidden': 'true' }, h('i'), h('i')),
+    h('div', null, h('h1', null, '菜狗默契'), h('p', null, '隔着时差，也能一起玩')));
+}
+function startNew() {
+  if (!store.name) return go('name', { next: 'new' });
+  roomClose();
+  go('play', { role: 'A', R: newRound(), step: 0, a: [], g: [] });
+}
+function roomStuck() { return net.on && !linesUp() && Date.now() - net.since > 9000; }
+async function enterRoom() {
+  if (!store.name) return go('name', { next: 'room' });
+  if (!store.room) { store.room = newSecret(); save(); }
+  clearHash();
+  go('room');
+  await roomOpen(store.room);
+  syncView();
+}
+function openRoom(secret) {
+  if (store.room !== secret) { roomClose(); store.room = secret; save(); }
+  enterRoom();
+}
+function openCode(code) {
+  const R = dec(code);
+  if (!R) return go('oops', { why: 'bad' });
+  if (R.error) return go('oops', { why: R.error });
+  roomClose();
+  if (R.B) {                                   // 两个人都答完的结果
+    const prev = store.done[R.r];
+    store.done[R.r] = { c: code, role: prev ? prev.role : (store.pending[R.r] ? 'A' : '?'), t: prev ? prev.t : Date.now() };
+    delete store.pending[R.r];
+    save(); clearHash();
+    return go('reveal', { R: R });
+  }
+  const mine = store.done[R.r];
+  if (mine) {                                  // 这局我已经答过了
+    const full = dec(mine.c);
+    if (full && full.B) { clearHash(); return go('reveal', { R: full }); }
+  }
+  if (store.pending[R.r]) { clearHash(); return go('share', { R: R, code: code, again: true }); }
+  go('intro', { R: R });
+}
+function openPasted(text) {
+  const t = String(text || ''), r = t.match(/r=([a-z2-7]{16})(?![a-z2-7])/);
+  if (r) { openRoom(r[1]); return true; }
+  const code = findCode(t);
+  if (!code) return false;
+  openCode(code);
+  return true;
+}
+
+const VIEWS = {};
+
+VIEWS.home = function () {
+  const decode = e => ({ r: e[0], v: e[1], R: dec(e[1].c) });
+  const pend = Object.entries(store.pending).map(decode).filter(x => x.R && x.R.A && !x.R.B).sort((a, b) => b.v.t - a.v.t);
+  const done = Object.entries(store.done).map(decode).filter(x => x.R && x.R.B).sort((a, b) => b.v.t - a.v.t);
+  const root = h('div', { class: 'stack' }, brand(), clockCard());
+
+  root.appendChild(h('section', { class: 'card block' },
+    h('h3', null, '一起在线玩'),
+    h('p', null, '你画我猜、心电感应、实时默契问答。两个人都有空的时候进房间。'),
+    h('button', { class: 'btn primary', type: 'button', onclick: enterRoom }, store.room ? '进入我们的房间' : '创建我们的房间')));
+
+  root.appendChild(h('section', { class: 'card block' },
+    h('h3', null, '留题给 TA'),
+    h('p', null, 'TA 不在线也能玩：你先答 ' + ROUND_SIZE + ' 道题，把链接发过去，TA 有空再答。'),
+    packPicker(),
+    h('button', { class: 'btn ghost', type: 'button', onclick: startNew }, '出 ' + ROUND_SIZE + ' 道题给 TA')));
+
+  // 粘贴口令
+  const box = h('div', { class: 'stack', hidden: true });
+  const ta = h('textarea', { class: 'field', rows: '3', placeholder: '把 TA 发来的整段话粘贴到这里', 'aria-label': '粘贴口令' });
+  box.appendChild(ta);
+  box.appendChild(h('button', { class: 'btn ghost', type: 'button', onclick: () => {
+    if (!openPasted(ta.value)) toast('没找到口令，把整段话都粘贴进来试试');
+  } }, '打开'));
+  const toggle = h('button', { class: 'link', type: 'button', 'aria-expanded': 'false', onclick: () => {
+    box.hidden = !box.hidden;
+    toggle.setAttribute('aria-expanded', String(!box.hidden));
+    if (!box.hidden) ta.focus();
+  } }, 'TA 发来的链接打不开？粘贴口令');
+  root.appendChild(h('div', { class: 'center' }, toggle));
+  root.appendChild(box);
+
+  if (pend.length) {
+    const card = h('section', { class: 'card' });
+    pend.forEach(x => {
+      card.appendChild(h('div', { class: 'item' },
+        h('div', { class: 'grow' },
+          h('div', { class: 't1' }, fmtDate(x.v.t) + '出的 ' + x.R.q.length + ' 道题'),
+          h('div', { class: 't2' }, '等 TA 答完把结果发回来')),
+        h('button', { class: 'btn ghost mini', type: 'button', onclick: () => go('share', { R: x.R, code: x.v.c, again: true }) }, '再发一次'),
+        h('button', { class: 'btn ghost mini', type: 'button', 'aria-label': '删除这一局', onclick: () => {
+          if (confirm('删除这一局？TA 之后发回来的结果依然可以打开。')) { delete store.pending[x.r]; save(); render(); }
+        } }, '删除')));
+    });
+    root.appendChild(h('h2', { class: 'sec-title' }, '等 TA 回复'));
+    root.appendChild(card);
+  }
+
+  if (done.length) {
+    const pcts = done.map(x => score(x.R).pct);
+    const avg = Math.round(pcts.reduce((s, v) => s + v, 0) / pcts.length);
+    const card = h('section', { class: 'card' },
+      h('div', { class: 'stats' },
+        h('div', null, h('b', null, String(done.length)), h('span', null, '问答局数')),
+        h('div', null, h('b', null, avg + '%'), h('span', null, '平均默契度')),
+        h('div', null, h('b', null, Math.max.apply(null, pcts) + '%'), h('span', null, '最高纪录'))));
+    done.slice(0, 30).forEach((x, i) => {
+      card.appendChild(h('button', { class: 'item', type: 'button', onclick: () => go('reveal', { R: x.R }) },
+        h('div', { class: 'grow' },
+          h('div', { class: 't1' }, x.R.A.n + ' × ' + x.R.B.n),
+          h('div', { class: 't2' }, fmtDate(x.v.t) + ' · ' + verdict(pcts[i]))),
+        h('span', { class: 'pct' }, pcts[i] + '%')));
+    });
+    root.appendChild(h('h2', { class: 'sec-title' }, '默契问答记录'));
+    root.appendChild(card);
+  }
+
+  root.appendChild(h('details', { class: 'card', open: !pend.length && !done.length },
+    h('summary', null, '都有什么玩法'),
+    h('ul', { class: 'how' },
+      h('li', null, h('b', null, '你画我猜'), '：一个人画，另一个人打字猜，90 秒一轮，轮流当画手。'),
+      h('li', null, h('b', null, '心电感应'), '：两个人同时各说一个词，再一起往中间靠，看几回合能说出同一个词。'),
+      h('li', null, h('b', null, '默契问答'), '：每题先选自己的答案，再猜 TA 会怎么选。可以进房间实时玩，也可以留题给 TA。'))));
+
+  root.appendChild(h('p', { class: 'foot' },
+    store.name ? ['我的昵称：' + store.name + ' ', h('button', { class: 'link', type: 'button', onclick: () => go('name', { next: 'home' }) }, '修改'), h('br')] : null,
+    '记录只保存在这台设备的浏览器里。', h('br'), 'VegetableDog · 菜狗默契'));
+  return root;
+};
+
+VIEWS.name = function () {
+  const input = h('input', { class: 'field', type: 'text', maxlength: String(NAME_MAX), placeholder: '比如：小菜', value: store.name || '', 'aria-label': '我的昵称', autocomplete: 'off', enterkeyhint: 'done' });
+  const submit = () => {
+    const v = input.value.trim().slice(0, NAME_MAX);
+    if (!v) { toast('先起个昵称吧'); input.focus(); return; }
+    store.name = v; save();
+    if (ui.next === 'new') startNew();
+    else if (ui.next === 'room') enterRoom();
+    else if (ui.next === 'intro') go('intro', { R: ui.R });
+    else goHome();
+  };
+  input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) submit(); });
+  setTimeout(() => input.focus(), 50);
+  return h('div', { class: 'stack' },
+    h('div', { class: 'topbar' }, h('button', { class: 'link', type: 'button', onclick: goHome }, '‹ 返回')),
+    h('h2', { class: 'h2' }, '先起个昵称'),
+    h('p', { class: 'muted' }, 'TA 会在游戏里看到这个名字，最多 ' + NAME_MAX + ' 个字。'),
+    input,
+    h('button', { class: 'btn primary', type: 'button', onclick: submit }, '好了'));
+};
+
+VIEWS.room = function () {
+  const up = linesUp(), on = peerOn(), peer = peerName();
+  let pill, status;
+  if (net.fail) { pill = h('span', { class: 'pill wait' }, '无法联机'); }
+  else if (!net.on || (!up && !roomStuck())) pill = h('span', { class: 'pill' }, '连接中');
+  else if (!up) pill = h('span', { class: 'pill wait' }, '连不上');
+  else if (!on) pill = h('span', { class: 'pill wait' }, '等 TA 进来');
+  else pill = h('span', { class: 'pill ok' }, peer + ' 在线');
+
+  if (net.fail) {
+    status = h('section', { class: 'card stack' }, h('p', null, '这个浏览器现在没法实时联机。请用 https 开头的网址打开，或者换一个新一点的浏览器。'));
+  } else if (net.on && !up && roomStuck()) {
+    status = h('section', { class: 'card stack' },
+      h('p', null, '三条线路都没连上。可能是当前网络拦住了：换成手机流量，或者换个 Wi-Fi 再试。'),
+      h('button', { class: 'btn ghost', type: 'button', onclick: () => { net.since = Date.now(); net.lines.forEach(L => L.kick()); syncView(); } }, '再试一次'));
+  } else if (!on) {
+    status = h('section', { class: 'note' },
+      h('h3', null, up ? '房间开好了，等 TA 进来' : '正在连接…'),
+      h('p', null, '把邀请发给 TA，TA 点开就进来了。链接只用发一次，以后两个人各自打开「菜狗默契」进房间就行。'),
+      shareBox(inviteText(), 'TA'));
+  } else status = null;
+
+  const game = (title, desc, extra, label, fn) => h('section', { class: 'card block' },
+    h('h3', null, title), h('p', null, desc), extra,
+    h('button', { class: 'btn ' + (on ? 'primary' : 'ghost'), type: 'button', disabled: !on, onclick: fn }, on ? label : '等 TA 进来才能开始'));
+
+  return h('div', { class: 'stack' },
+    h('div', { class: 'topbar' }, h('button', { class: 'link', type: 'button', onclick: goHome }, '‹ 首页'), pill),
+    h('h2', { class: 'h2' }, '我们的房间'),
+    status,
+    game('你画我猜', '一个人画，另一个人猜，90 秒一轮，轮流当画手。' + (store.dr[0] ? ' 累计猜中 ' + store.dr[1] + ' / ' + store.dr[0] + '。' : ''), null, '开始画', () => gameOpen('draw')),
+    game('心电感应', '同时各说一个词，再一起往中间靠，直到说出同一个词。' + (store.mm ? ' 最快纪录 ' + store.mm + ' 回合。' : ''), null, '开始', () => gameOpen('mm')),
+    game('默契问答', '两个人同时答 ' + ROUND_SIZE + ' 道题，答完当场揭晓。', packPicker(), '开始答题', () => gameOpen('qa', { R: newRound() })),
+    h('p', { class: 'foot' },
+      net.on ? '线路 ' + up + ' / ' + BROKERS.length + ' · 房间内容全程加密' : null, h('br'),
+      h('button', { class: 'link', type: 'button', onclick: () => {
+        if (!confirm('换新房间后，旧的邀请链接就失效了，需要把新的邀请重新发给 TA。')) return;
+        roomClose(); store.room = newSecret(); save(); enterRoom();
+      } }, '换一个新房间')));
+};
+
+VIEWS.draw = function () {
+  if (!G || G.g !== 'draw') return VIEWS.room();
+  const c = G.cur, mine = c.by === store.cid, peer = peerName();
+  const total = G.rounds.reduce((s, r) => s + (r.pts || 0), 0), hits = G.rounds.filter(r => r.ok).length;
+  const off = h('p', { class: 'warn', role: 'status' }, peer + ' 掉线了，等 TA 回来…');
+  const root = h('div', { class: 'stack' },
+    h('div', { class: 'topbar' },
+      h('button', { class: 'link', type: 'button', onclick: () => { if (confirm('结束你画我猜，回到房间？')) gameQuit(); } }, '‹ 房间'),
+      h('span', { class: 'count' }, '第 ' + (c.k + 1) + ' 轮 · 猜中 ' + hits + ' · ' + total + ' 分')),
+    off);
+  let more = null;
+
+  if (c.phase === 'pick') {
+    if (mine) {
+      if (!c.choices) c.choices = pick3();
+      root.appendChild(h('h2', { class: 'h2' }, '轮到你画，选一个词'));
+      root.appendChild(h('div', { class: 'opts' }, c.choices.map(w =>
+        h('button', { class: 'opt', type: 'button', onclick: () => drPick(w) },
+          h('span', { class: 'k lv' }, LEVELS[w.lv]), h('span', null, w.w), h('span', { class: 'sub' }, w.cat)))));
+      root.appendChild(h('div', { class: 'center' }, h('button', { class: 'link', type: 'button', onclick: () => { c.choices = pick3(); render(); } }, '换一批')));
+    } else {
+      root.appendChild(h('section', { class: 'card stack center' },
+        h('h2', { class: 'h2' }, peer + ' 正在选词…'),
+        h('p', { class: 'muted' }, 'TA 选好就开始画，你来猜。')));
+    }
+  } else if (c.phase === 'draw') {
+    const timer = h('span', { class: 'timer', role: 'timer' }, fmtSecs(c.endAt - Date.now()));
+    live.timer = timer;
+    const board = makeBoard(() => (G && G.cur.strokes) || [], mine);
+    live.board = board;
+    const feed = h('div', { class: 'feed', 'aria-live': 'polite' });
+    more = () => setKids(feed, c.feed.length
+      ? c.feed.slice(-6).reverse().map(f => h('span', { class: 'bubble' + (f.ok ? ' ok' : '') + (f.near ? ' near' : '') + (f.wait ? ' pend' : '') }, f.x + (f.near ? ' · 有点接近' : '')))
+      : h('span', { class: 'small muted' }, mine ? peer + ' 猜的词会出现在这里' : '看出来了就打字发出去，可以一直猜'));
+    if (mine) {
+      const sw = COLORS.map((col, i) => h('button', { class: 'sw', type: 'button', style: '--c:' + col, 'aria-label': '颜色 ' + (i + 1), onclick: () => { drTool.c = i; mark(); } }));
+      const er = h('button', { class: 'sw er', type: 'button', 'aria-label': '橡皮', onclick: () => { drTool.c = ERASER; mark(); } }, '擦');
+      const sz = SIZES.map((_, i) => h('button', { class: 'sz', type: 'button', 'aria-label': ['细', '中', '粗'][i] + '笔', onclick: () => { drTool.w = i; mark(); } },
+        h('i', { style: 'width:' + [5, 10, 17][i] + 'px;height:' + [5, 10, 17][i] + 'px' })));
+      const mark = () => {
+        sw.forEach((b, i) => { b.classList.toggle('on', drTool.c === i); b.setAttribute('aria-pressed', String(drTool.c === i)); });
+        er.classList.toggle('on', drTool.c === ERASER); er.setAttribute('aria-pressed', String(drTool.c === ERASER));
+        sz.forEach((b, i) => { b.classList.toggle('on', drTool.w === i); b.setAttribute('aria-pressed', String(drTool.w === i)); });
+      };
+      mark();
+      root.appendChild(h('div', { class: 'drawhead' }, h('div', null, h('span', { class: 'cat' }, '你来画'), h('b', { class: 'theword' }, c.word)), timer));
+      root.appendChild(board.el);
+      root.appendChild(h('div', { class: 'tools colors' }, sw, er));
+      root.appendChild(h('div', { class: 'tools' }, sz, h('span', { class: 'sep' }),
+        h('button', { class: 'btn ghost mini', type: 'button', onclick: () => {
+          const s = c.strokes.pop();
+          if (s) { send('dr-undo', { sid: G.sid, k: c.k, id: s.id }); board.redraw(); }
+        } }, '撤销'),
+        h('button', { class: 'btn ghost mini', type: 'button', onclick: () => {
+          if (!c.strokes.length) return;
+          c.strokes.length = 0; send('dr-clear', { sid: G.sid, k: c.k }); board.redraw();
+        } }, '清空')));
+      root.appendChild(feed);
+      root.appendChild(h('div', { class: 'center' }, h('button', { class: 'link', type: 'button', onclick: () => { if (confirm('这个词不画了？这一轮不得分。')) drFinish(false); } }, '画不出来，跳过')));
+    } else {
+      const inp = h('input', { class: 'field', type: 'text', maxlength: '12', placeholder: '你猜是什么', 'aria-label': '你的答案', autocomplete: 'off', enterkeyhint: 'send' });
+      const guess = () => {
+        const x = inp.value.trim().slice(0, 12);
+        if (!x || c.phase !== 'draw') return;
+        inp.value = '';
+        c.feed.push({ x: x, wait: true });
+        send('dr-guess', { sid: G.sid, k: c.k, x: x });
+        more(); inp.focus();
+      };
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) guess(); });
+      root.appendChild(h('div', { class: 'drawhead' }, h('div', null, h('span', { class: 'cat' }, c.cat), h('b', { class: 'theword' }, c.len + ' 个字')), timer));
+      root.appendChild(board.el);
+      root.appendChild(h('div', { class: 'inrow' }, inp, h('button', { class: 'btn primary', type: 'button', onclick: guess }, '猜')));
+      root.appendChild(feed);
+    }
+  } else {
+    const board = makeBoard(() => (G && G.cur.strokes) || [], false);
+    live.board = board;
+    root.appendChild(h('section', { class: 'card center' },
+      h('p', { class: 'muted small' }, c.ok ? '猜中了！+' + c.pts + ' 分' : '这一轮没猜出来'),
+      h('div', { class: 'bigword' }, c.word)));
+    root.appendChild(board.el);
+    if (!mine) root.appendChild(h('button', { class: 'btn primary', type: 'button', onclick: drNext }, '下一轮，轮到我画'));
+    else root.appendChild(h('p', { class: 'center muted' }, '下一轮轮到 ' + peer + ' 画，等 TA 选词…'));
+    root.appendChild(h('div', { class: 'center' }, h('button', { class: 'link', type: 'button', onclick: gameQuit }, '不玩了，回房间')));
+  }
+  live.refresh = () => { off.hidden = peerOn(); if (more) more(); };
+  live.refresh();
+  return root;
+};
+
+VIEWS.mm = function () {
+  if (!G || G.g !== 'mm') return VIEWS.room();
+  const t = mmTurn(), done = mmDone(), sent = G.mine.length > t, peer = peerName();
+  const off = h('p', { class: 'warn', role: 'status' }, peer + ' 掉线了，等 TA 回来…');
+  const root = h('div', { class: 'stack' },
+    h('div', { class: 'topbar' },
+      h('button', { class: 'link', type: 'button', onclick: () => { if (done || confirm('结束心电感应，回到房间？')) gameQuit(); } }, '‹ 房间'),
+      h('span', { class: 'count' }, done ? '用了 ' + t + ' 回合' : '第 ' + (t + 1) + ' 回合')),
+    off);
+  let more = null;
+  const pairRow = (a, b, cls) => h('div', { class: 'pair' + (cls ? ' ' + cls : '') }, h('div', { class: 'a' }, a), h('div', { class: 'b' }, b));
+
+  if (done) {
+    root.appendChild(h('section', { class: 'card center stack' },
+      h('p', { class: 'muted small' }, '你们同时说出了'),
+      h('div', { class: 'bigword' }, G.mine[t - 1]),
+      h('p', null, t === 1 ? '第一回合就对上了，这也太离谱了！' : '用了 ' + t + ' 回合' + (store.mm === t ? '，这是你们的最快纪录' : '。最快纪录是 ' + store.mm + ' 回合'))));
+    root.appendChild(h('button', { class: 'btn primary', type: 'button', onclick: () => gameOpen('mm') }, '再来一局'));
+  } else {
+    if (t === 0) {
+      root.appendChild(h('h2', { class: 'h2' }, '随便说一个词'));
+      root.appendChild(h('p', { class: 'muted' }, '两个人同时各写一个词，写完一起亮出来。之后每一回合，都找一个和上一回合两个词都沾边的词，直到你们写出同一个。'));
+    } else {
+      root.appendChild(h('h2', { class: 'h2' }, '找一个和这两个词都沾边的'));
+      root.appendChild(pairRow(G.mine[t - 1], G.theirs[t - 1]));
+    }
+    const status = h('p', { class: 'small muted center', role: 'status' });
+    more = () => { status.textContent = G.theirs.length > t ? peer + ' 写好了' + (sent ? '' : '，就等你了') : peer + ' 还在想…'; };
+    if (sent) {
+      root.appendChild(h('section', { class: 'card center' }, h('p', { class: 'muted small' }, '你写的是'), h('div', { class: 'bigword' }, G.mine[t])));
+    } else {
+      const inp = h('input', { class: 'field', type: 'text', maxlength: '8', placeholder: '写一个词', 'aria-label': '我的词', autocomplete: 'off', enterkeyhint: 'send' });
+      const submit = () => { if (mmSubmit(inp.value)) syncView(); else inp.focus(); };
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) submit(); });
+      root.appendChild(h('div', { class: 'inrow' }, inp, h('button', { class: 'btn primary', type: 'button', onclick: submit }, '写好了')));
+    }
+    root.appendChild(status);
+  }
+  if (t > (done ? 0 : 1)) {
+    const list = h('section', { class: 'card stack' }, pairRow(store.name || '我', peer, 'head'));
+    for (let i = t - 1; i >= 0; i--) { if (!done && i === t - 1) continue; list.appendChild(pairRow(G.mine[i], G.theirs[i], 'old')); }
+    root.appendChild(h('h2', { class: 'sec-title' }, done ? '这一局的每个回合' : '之前的回合'));
+    root.appendChild(list);
+  }
+  if (!done && t > 0) root.appendChild(h('div', { class: 'center' }, h('button', { class: 'link', type: 'button', onclick: () => { if (confirm('放弃这一局，重新开始？')) gameOpen('mm'); } }, '太难了，重新开始')));
+  live.refresh = () => { off.hidden = peerOn(); if (more) more(); };
+  live.refresh();
+  return root;
+};
+
+VIEWS.wait = function () {
+  return h('div', { class: 'stack' },
+    h('div', { class: 'bigcheck', 'aria-hidden': 'true' }, '✓'),
+    h('h2', { class: 'h2 center' }, '你答完了'),
+    h('p', { class: 'center muted' }, '等 ' + peerName() + ' 答完，结果会自动出现。'),
+    h('div', { class: 'center' }, h('button', { class: 'link', type: 'button', onclick: () => { if (confirm('不等了？这一局不会有结果。')) gameQuit(); } }, '不等了，回房间')));
+};
+
+VIEWS.intro = function () {
+  const R = ui.R, A = R.A;
+  return h('div', { class: 'stack' },
+    brand(),
+    h('section', { class: 'card stack' },
+      h('h2', { class: 'h2' }, A.n + ' 给你出了 ' + R.q.length + ' 道题'),
+      h('p', null, 'TA 已经答完，还猜了你会怎么选。你也答一遍，再猜猜 TA 的答案，答完马上揭晓你们的默契度。'),
+      h('p', { class: 'small muted' }, '大约 1 分钟。' + (store.name ? '你的昵称：' + store.name : ''))),
+    h('button', { class: 'btn primary', type: 'button', onclick: () => {
+      if (!store.name) return go('name', { next: 'intro', R: R });
+      go('play', { role: 'B', R: R, step: 0, a: [], g: [] });
+    } }, '开始答题'),
+    h('p', { class: 'small muted center' }, '如果你就是 ' + A.n + '：这是你自己发出去的题，等 TA 回复就好。'),
+    h('div', { class: 'center' }, h('button', { class: 'link', type: 'button', onclick: goHome }, '先不答，回首页')));
+};
+
+VIEWS.play = function () {
+  const R = ui.R, n = R.q.length, qi = ui.step >> 1, guess = (ui.step & 1) === 1;
+  const Q = QMAP.get(R.q[qi]);
+  const other = ui.other || (ui.role === 'B' && R.A ? R.A.n : 'TA');
+  const cur = guess ? ui.g[qi] : ui.a[qi];
+  const choose = i => {
+    if (ui.lock) return;
+    (guess ? ui.g : ui.a)[qi] = i;
+    ui.lock = true; render();
+    setTimeout(() => {
+      ui.lock = false;
+      if (ui.view !== 'play') return;
+      if (ui.step < n * 2 - 1) { ui.step++; render(); window.scrollTo(0, 0); }
+      else { ui.view = 'msg'; render(); window.scrollTo(0, 0); }
+    }, 260);
+  };
+  const back = () => {
+    if (ui.lock) return;
+    if (ui.step > 0) { ui.step--; render(); }
+    else if (confirm('退出这一局？已选的答案不会保留。')) { if (ui.live) gameQuit(); else goHome(); }
+  };
+  return h('div', { class: 'stack play' + (guess ? ' guess' : '') },
+    h('div', { class: 'topbar' },
+      h('button', { class: 'link', type: 'button', onclick: back }, ui.step > 0 ? '‹ 上一步' : '‹ 退出'),
+      h('span', { class: 'count' }, '第 ' + (qi + 1) + ' / ' + n + ' 题')),
+    h('div', { class: 'bar', 'aria-hidden': 'true' }, h('i', { style: 'width:' + Math.round(ui.step / (n * 2) * 100) + '%' })),
+    h('div', { class: 'phase', 'aria-hidden': 'true' },
+      h('span', { class: guess ? '' : 'on' }, '① 我自己选'),
+      h('span', { class: guess ? 'on' : '' }, '② 猜 ' + other + ' 选')),
+    h('div', null,
+      h('span', { class: 'cat' }, CATS[Q.c]),
+      h('h2', { class: 'question' }, Q.q),
+      h('p', { class: 'mine' }, guess ? ('现在猜 ' + other + ' 会选哪个 · 你自己选了「' + Q.o[ui.a[qi]] + '」') : '先选你自己的答案')),
+    h('div', { class: 'opts', role: 'group', 'aria-label': guess ? ('猜 ' + other + ' 的选择') : '我的选择' },
+      Q.o.map((t, i) => h('button', { class: 'opt' + (cur === i ? ' on' : ''), type: 'button', 'aria-pressed': String(cur === i), onclick: () => choose(i) },
+        h('span', { class: 'k', 'aria-hidden': 'true' }, 'ABCDEFGHIJ'[i]), h('span', null, t)))));
+};
+
+VIEWS.msg = function () {
+  const R = ui.R, n = R.q.length;
+  const ta = h('textarea', { class: 'field', maxlength: String(MSG_MAX), rows: '3', placeholder: '可以不写', 'aria-label': PROMPTS[R.p] });
+  ta.value = ui.m || '';
+  const count = h('span', { class: 'small muted' }, ta.value.length + ' / ' + MSG_MAX);
+  ta.addEventListener('input', () => { ui.m = ta.value; count.textContent = ta.value.length + ' / ' + MSG_MAX; });
+  const finish = () => {
+    const me = { n: store.name || 'TA', a: ui.a.slice(), g: ui.g.slice(), m: (ta.value || '').trim().slice(0, MSG_MAX), t: Date.now() };
+    markSeen(R.q);
+    if (ui.live) {
+      save();
+      if (!G || G.g !== 'qa' || G.R.r !== R.r) { go('room'); return; }
+      G.mine = me;
+      send('qa-p', { sid: G.sid, P: packP(me) });
+      qaCheck();
+      return;
+    }
+    const out = { r: R.r, p: R.p, q: R.q, A: R.A, B: R.B };
+    if (ui.role === 'A') {
+      out.A = me; delete out.B;
+      const code = enc(pack(out));
+      store.pending[out.r] = { c: code, t: Date.now() };
+      save(); clearHash();
+      go('share', { R: out, code: code });
+    } else {
+      out.B = me;
+      store.done[out.r] = { c: enc(pack(out)), role: 'B', t: Date.now() };
+      save(); clearHash();
+      go('reveal', { R: out, fresh: true });
+    }
+  };
+  return h('div', { class: 'stack' },
+    h('div', { class: 'topbar' },
+      h('button', { class: 'link', type: 'button', onclick: () => { ui.view = 'play'; ui.step = n * 2 - 1; render(); } }, '‹ 上一步'),
+      h('span', { class: 'count' }, '最后一步')),
+    h('div', { class: 'bar', 'aria-hidden': 'true' }, h('i', { style: 'width:100%;background:var(--sage)' })),
+    h('div', null, h('span', { class: 'cat' }, '悄悄话'), h('h2', { class: 'question' }, PROMPTS[R.p])),
+    h('p', { class: 'small muted' }, '两个人都答完才会一起揭晓。'),
+    ta,
+    h('div', { style: 'text-align:right' }, count),
+    h('button', { class: 'btn primary', type: 'button', onclick: finish }, (ui.live || ui.role !== 'A') ? '完成，看结果' : '完成，去发给 TA'));
+};
+
+VIEWS.share = function () {
+  const R = ui.R, text = shareText(R, ui.code);
+  return h('div', { class: 'stack' },
+    h('div', { class: 'bigcheck', 'aria-hidden': 'true' }, '✓'),
+    h('h2', { class: 'h2 center' }, ui.again ? '这一局还在等 TA' : '题出好了'),
+    h('p', { class: 'center muted' }, '把下面这段话发给 TA。TA 什么时候有空什么时候答，答完会把结果发回给你。'),
+    shareBox(text, 'TA'),
+    baseUrl() ? null : h('p', { class: 'small muted' }, '现在是从本地文件打开的，所以发出去的是口令而不是链接：TA 需要在自己的「菜狗默契」首页粘贴它。'),
+    h('div', { class: 'center' }, h('button', { class: 'link', type: 'button', onclick: goHome }, '回首页')));
+};
+
+VIEWS.reveal = function () {
+  const R = ui.R, A = R.A, B = R.B, s = score(R), n = s.n;
+  const rec = store.done[R.r], iAmB = !!(rec && rec.role === 'B' && !rec.live);
+  const root = h('div', { class: 'stack' });
+
+  const sendBack = () => h('section', { class: 'note' },
+    h('h3', null, ui.fresh ? '最后一步：把结果发回给 ' + A.n : '再把结果发给 ' + A.n + ' 一次'),
+    h('p', null, 'TA 那边要打开这条链接才能看到结果。'),
+    shareBox(shareText(R, enc(pack(R))), A.n));
+  if (iAmB && ui.fresh) root.appendChild(sendBack());
+
+  const num = h('span', null, '0');
+  const ring = h('div', { class: 'ring', role: 'img', 'aria-label': '默契度 ' + s.pct + '%' },
+    h('div', { class: 'ring-in' }, h('div', { class: 'ring-num' }, num, h('small', null, '%')), h('div', { class: 'ring-cap' }, '默契度')));
+  const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const setP = v => { ring.style.setProperty('--p', v); num.textContent = String(Math.round(v)); };
+  if (still || !window.requestAnimationFrame) setP(s.pct);
+  else {
+    const t0 = performance.now(), dur = 900;
+    const tick = now => {
+      const k = Math.min(1, (now - t0) / dur);
+      setP(s.pct * (1 - Math.pow(1 - k, 3)));
+      if (k < 1 && ring.isConnected) requestAnimationFrame(tick); else setP(s.pct);
+    };
+    requestAnimationFrame(tick);
+    setTimeout(() => setP(s.pct), dur + 200);    // 页面在后台时动画帧会暂停，保底
+  }
+  const knows = s.ac === s.bc ? '两个人不分上下' : (s.ac > s.bc ? A.n + ' 更懂 ' + B.n : B.n + ' 更懂 ' + A.n);
+  root.appendChild(h('section', { class: 'card' },
+    ring,
+    h('div', { class: 'verdict' }, verdict(s.pct)),
+    h('p', { class: 'small muted center' }, knows + (s.same ? ' · 有 ' + s.same + ' 题选了同款' : '')),
+    h('div', { class: 'tally' },
+      h('div', { class: 'a' }, h('span', { class: 'nm' }, A.n + ' 猜中'), h('b', null, s.ac + ' / ' + n)),
+      h('div', { class: 'b' }, h('span', { class: 'nm' }, B.n + ' 猜中'), h('b', null, s.bc + ' / ' + n)))));
+
+  const line = (cls, who, pick, guesser, hit, guess) => h('div', { class: 'who ' + cls },
+    h('div', { class: 'who-main' }, h('span', { class: 'nm' }, who), h('span', { class: 'pick' }, pick)),
+    h('div', { class: 'who-sub' + (hit ? ' hit' : '') }, hit ? (guesser + ' 猜中了') : (guesser + ' 猜的是「' + guess + '」')));
+  R.q.forEach((id, i) => {
+    const Q = QMAP.get(id);
+    root.appendChild(h('section', { class: 'card' },
+      h('div', { class: 'qa-top' }, h('span', { class: 'cat' }, CATS[Q.c]), h('span', null, '第 ' + (i + 1) + ' 题'),
+        A.a[i] === B.a[i] ? h('span', { class: 'same' }, '选了同款') : null),
+      h('div', { class: 'qa-q' }, Q.q),
+      line('a', A.n, Q.o[A.a[i]], B.n, B.g[i] === A.a[i], Q.o[B.g[i]]),
+      line('b', B.n, Q.o[B.a[i]], A.n, A.g[i] === B.a[i], Q.o[A.g[i]])));
+  });
+
+  if (A.m || B.m) {
+    const say = (cls, P) => h('div', { class: 'who ' + cls },
+      h('div', { class: 'who-main' }, h('span', { class: 'nm' }, P.n)),
+      h('div', { class: P.m ? 'pick' : 'small muted' }, P.m || '这次没写'));
+    root.appendChild(h('section', { class: 'card' },
+      h('div', { class: 'qa-top' }, h('span', { class: 'cat' }, '悄悄话')),
+      h('div', { class: 'qa-q' }, PROMPTS[R.p]),
+      say('a', A), say('b', B)));
+  }
+
+  if (iAmB && !ui.fresh) root.appendChild(sendBack());
+  if (ui.live && net.on) {
+    root.appendChild(h('button', { class: 'btn primary', type: 'button', onclick: gameQuit }, '回房间'));
+  } else {
+    root.appendChild(h('button', { class: 'btn primary', type: 'button', onclick: startNew }, '我来出下一局'));
+    root.appendChild(h('div', { class: 'center' }, h('button', { class: 'link', type: 'button', onclick: goHome }, '回首页')));
+  }
+  return root;
+};
+
+VIEWS.oops = function () {
+  const ver = ui.why === 'version';
+  return h('div', { class: 'stack' },
+    brand(),
+    h('section', { class: 'card stack' },
+      h('h2', { class: 'h2' }, ver ? '需要刷新一下' : '这个口令不完整'),
+      h('p', null, ver
+        ? '这条链接来自更新的版本。刷新页面后再打开它就可以了。'
+        : '链接可能在复制时被截断了。让 TA 再发一次，或者把整段话复制下来，在首页粘贴口令。')),
+    ver ? h('button', { class: 'btn primary', type: 'button', onclick: () => location.reload() }, '刷新页面')
+        : h('button', { class: 'btn primary', type: 'button', onclick: goHome }, '回首页'));
+};
+
+/* ============ 启动 ============ */
+function fromHash() {
+  const r = location.hash.match(/r=([a-z2-7]{16})(?![a-z2-7])/);
+  if (r) { openRoom(r[1]); return true; }
+  const m = location.hash.match(/c=([A-Za-z0-9_-]+)/);
+  if (m) { openCode(m[1]); return true; }
+  return false;
+}
+window.addEventListener('hashchange', fromHash);
+if (!fromHash()) render();
+
+})();
+</script>
+</body>
+</html>
