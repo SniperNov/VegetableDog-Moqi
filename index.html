@@ -188,15 +188,17 @@ ul.how li+li{margin-top:6px}
 .theword{font-size:22px;margin-left:8px;letter-spacing:.04em}
 .timer{flex:none;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;padding:2px 10px;border-radius:10px;background:var(--line)}
 .timer.low{background:var(--rose-soft);color:var(--rose)}
-.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.tools.colors{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;justify-items:center}
-.sw{width:100%;max-width:36px;aspect-ratio:1/1;border-radius:50%;border:3px solid var(--card);background:var(--c);box-shadow:0 0 0 1.5px var(--line);padding:0;font-size:13px;font-weight:700}
+/* 工具栏：左边 4×2 颜色，右边 3×2 笔粗/橡皮/撤销/清空；每格都接近 44px，方便手指点 */
+.tools{display:grid;grid-template-columns:4fr 3fr;gap:12px;align-items:start}
+.tools .grp{display:grid;gap:6px;justify-items:center;align-items:center}
+.tools .grp.c4{grid-template-columns:repeat(4,1fr)}
+.tools .grp.c3{grid-template-columns:repeat(3,1fr)}
+.sw,.sz{width:100%;max-width:48px;min-height:34px;aspect-ratio:1/1;padding:0}
+.sw{border-radius:50%;border:3px solid var(--card);background:var(--c);box-shadow:0 0 0 1.5px var(--line)}
 .sw.on{box-shadow:0 0 0 3px var(--ink)}
-.sw.er{background:#FFFDF8;color:#3E3936}
-.sz{width:38px;height:38px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0}
+.sz{border-radius:12px;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap}
 .sz i{display:block;border-radius:50%;background:var(--ink)}
 .sz.on{border:2.5px solid var(--ink)}
-.tools .sep{flex:1}
 .feed{display:flex;flex-wrap:wrap;gap:6px;min-height:36px;align-items:center}
 .bubble{font-size:15px;padding:4px 12px;border-radius:999px;background:var(--card);box-shadow:var(--shadow)}
 .bubble.ok{background:var(--sage);color:var(--on);font-weight:700}
@@ -1569,7 +1571,7 @@ VIEWS.draw = function () {
       : h('span', { class: 'small muted' }, mine ? peer + ' 猜的词会出现在这里' : '看出来了就打字发出去，可以一直猜'));
     if (mine) {
       const sw = COLORS.map((col, i) => h('button', { class: 'sw', type: 'button', style: '--c:' + col, 'aria-label': '颜色 ' + (i + 1), onclick: () => { drTool.c = i; mark(); } }));
-      const er = h('button', { class: 'sw er', type: 'button', 'aria-label': '橡皮', onclick: () => { drTool.c = ERASER; mark(); } }, '擦');
+      const er = h('button', { class: 'sz', type: 'button', 'aria-label': '橡皮', onclick: () => { drTool.c = ERASER; mark(); } }, '擦');
       const sz = SIZES.map((_, i) => h('button', { class: 'sz', type: 'button', 'aria-label': ['细', '中', '粗'][i] + '笔', onclick: () => { drTool.w = i; mark(); } },
         h('i', { style: 'width:' + [5, 10, 17][i] + 'px;height:' + [5, 10, 17][i] + 'px' })));
       const mark = () => {
@@ -1580,16 +1582,17 @@ VIEWS.draw = function () {
       mark();
       root.appendChild(h('div', { class: 'drawhead' }, h('div', null, h('span', { class: 'cat' }, '你来画'), h('b', { class: 'theword' }, c.word)), timer));
       root.appendChild(board.el);
-      root.appendChild(h('div', { class: 'tools colors' }, sw, er));
-      root.appendChild(h('div', { class: 'tools' }, sz, h('span', { class: 'sep' }),
-        h('button', { class: 'btn ghost mini', type: 'button', onclick: () => {
-          const s = c.strokes.pop();
-          if (s) { send('dr-undo', { sid: G.sid, k: c.k, id: s.id }); board.redraw(); }
-        } }, '撤销'),
-        h('button', { class: 'btn ghost mini', type: 'button', onclick: () => {
-          if (!c.strokes.length) return;
-          c.strokes.length = 0; send('dr-clear', { sid: G.sid, k: c.k }); board.redraw();
-        } }, '清空')));
+      root.appendChild(h('div', { class: 'tools' },
+        h('div', { class: 'grp c4' }, sw),
+        h('div', { class: 'grp c3' }, sz, er,
+          h('button', { class: 'sz', type: 'button', onclick: () => {
+            const s = c.strokes.pop();
+            if (s) { send('dr-undo', { sid: G.sid, k: c.k, id: s.id }); board.redraw(); }
+          } }, '撤销'),
+          h('button', { class: 'sz', type: 'button', onclick: () => {
+            if (!c.strokes.length) return;
+            c.strokes.length = 0; send('dr-clear', { sid: G.sid, k: c.k }); board.redraw();
+          } }, '清空'))));
       root.appendChild(feed);
       root.appendChild(h('div', { class: 'center' }, h('button', { class: 'link', type: 'button', onclick: () => { if (confirm('这个词不画了？这一轮不得分。')) drFinish(false); } }, '画不出来，跳过')));
     } else {
